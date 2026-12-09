@@ -31,14 +31,15 @@
   };
 
   function linesTable(inv) {
-    return '<div class="table-wrap"><table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit (cents)</th><th class="num">Total (cents)</th><th>Billing</th><th class="num">Conf.</th></tr></thead><tbody>' +
+    return '<div class="table-wrap"><table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit (cents)</th><th class="num">Total (cents)</th><th>Billing</th><th>Custom months</th><th class="num">Conf.</th></tr></thead><tbody>' +
       inv.lines.map(function (l) {
         return '<tr data-line="' + l.id + '"><td><input data-f="description" value="' + ID.esc(l.description) + '"></td>' +
           '<td class="num"><input data-f="quantity" value="' + ID.esc(l.quantity) + '" style="width:80px"></td>' +
           '<td class="num"><input data-f="unit_price_cents" value="' + l.unit_price_cents + '" style="width:110px"></td>' +
           '<td class="num"><input data-f="total_cents" value="' + l.total_cents + '" style="width:110px"></td>' +
-          '<td><select data-f="billing_interval">' + ["month", "year", "one_time", "unknown"].map(function (v) {
+          '<td><select data-f="billing_interval">' + ["month", "quarter", "year", "custom", "one_time", "unknown"].map(function (v) {
             return "<option" + (v === l.billing_interval ? " selected" : "") + ">" + v + "</option>"; }).join("") + "</select></td>" +
+          '<td><input data-f="interval_months" placeholder="months" title="Only for custom" value="' + ID.esc(l.interval_months || "") + '" style="width:80px"></td>' +
           '<td class="num">' + l.confidence.toFixed(2) + (l.math_ok ? "" : " ⚠") + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }
@@ -53,6 +54,7 @@
       var o = { id: tr.getAttribute("data-line") };
       tr.querySelectorAll("[data-f]").forEach(function (inp) {
         var f = inp.getAttribute("data-f");
+        if (f === "interval_months") { if (inp.value.trim()) o[f] = parseInt(inp.value, 10); return; }
         o[f] = (f === "unit_price_cents" || f === "total_cents") ? parseInt(inp.value, 10) : inp.value;
       });
       return o;

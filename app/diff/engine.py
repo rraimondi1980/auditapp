@@ -42,6 +42,7 @@ def line_view(li: LineItem) -> LineV:
         total_cents=li.total_cents,
         monthly_equivalent_cents=li.monthly_equivalent_cents,
         billing_interval=li.billing_interval,
+        interval_months=li.interval_months,
         confidence=float(li.parser_confidence) if li.parser_confidence is not None else 0.5,
         period_start=li.period_start,
         period_end=li.period_end,
@@ -75,6 +76,7 @@ def baseline_view(b: Baseline) -> BaselineV:
         unit_price_cents=b.unit_price_cents,
         monthly_equivalent_cents=b.monthly_equivalent_cents,
         billing_interval=b.billing_interval,
+        interval_months=b.interval_months,
         renewal_date=b.renewal_date,
     )
 
@@ -267,6 +269,7 @@ def apply_baselines(db: Session, invoice: Invoice) -> None:
             b.unit_price_cents = li.unit_price_cents
             b.monthly_equivalent_cents = li.monthly_equivalent_cents
             b.billing_interval = li.billing_interval
+            b.interval_months = li.interval_months
             b.renewal_date = renewal or b.renewal_date
             b.last_invoice_id = invoice.id
             b.last_seen_on = max(b.last_seen_on, inv_date)
@@ -283,6 +286,7 @@ def apply_baselines(db: Session, invoice: Invoice) -> None:
                 unit_price_cents=li.unit_price_cents,
                 monthly_equivalent_cents=li.monthly_equivalent_cents,
                 billing_interval=li.billing_interval,
+                interval_months=li.interval_months,
                 renewal_date=renewal,
                 first_seen_invoice_id=invoice.id,
                 last_invoice_id=invoice.id,

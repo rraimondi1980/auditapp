@@ -18,6 +18,7 @@ from app.diff.confidence import (
 from app.diff.impact import monthly_equivalent, qty_times_price
 from app.diff.normalize import fingerprint, normalize_text
 from app.diff.vendors import resolve_vendor
+from app.intervals import apply_overrides
 from app.models import Customer, Invoice, LineItem, ParseJob, Upload
 from app.models.base import utcnow
 from app.parsing.base import ParsedInvoice, ParsedLine, parser_name_for
@@ -194,4 +195,6 @@ def build_invoice(db: Session, upload: Upload, parsed: ParsedInvoice) -> Invoice
         )
     db.flush()
     db.refresh(invoice, ["lines"])
+    # Lines the customer has re-classified before (e.g. "this is billed yearly") keep that.
+    apply_overrides(db, invoice)
     return invoice

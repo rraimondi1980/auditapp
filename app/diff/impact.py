@@ -7,20 +7,51 @@ def round_cents(value: Decimal | int) -> int:
     return int(Decimal(value).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
-def to_monthly(amount_cents: int | Decimal, billing_interval: str) -> int:
+# Stored billing_interval values. "unknown" is treated as monthly (locked decision).
+STORED_INTERVALS = ("month", "quarter", "year", "custom", "one_time", "unknown")
+FIXED_MONTHS = {"month": 1, "unknown": 1, "quarter": 3, "year": 12}
+MAX_CUSTOM_MONTHS = 120
+
+# Customer-facing override vocabulary -> stored value.
+OVERRIDE_TO_STORED = {
+    "one_time": "one_time",
+    "monthly": "month",
+    "quarterly": "quarter",
+    "yearly": "year",
+    "custom": "custom",
+}
+STORED_TO_OVERRIDE = {v: k for k, v in OVERRIDE_TO_STORED.items()}
+
+
+def interval_length_months(billing_interval: str, interval_months: int | None = None) -> int | None:
+    """Months per billing period; None for one_time."""
+    if billing_interval == "one_time":
+        return None
+    if billing_interval == "custom":
+        if not interval_months or interval_months < 1:
+            return 1  # defensive: a custom interval without a length behaves like monthly
+        return interval_months
+    return FIXED_MONTHS.get(billing_interval, 1)
+
+
+def to_monthly(
+    amount_cents: int | Decimal, billing_interval: str, interval_months: int | None = None
+) -> int:
     """Convert an amount billed per `billing_interval` to a monthly equivalent.
 
-    year -> /12; one_time -> 0; month and unknown -> as is (unknown is treated as monthly).
+    month and unknown -> as is (unknown is treated as monthly); quarter -> /3; year -> /12;
+    custom -> /interval_months; one_time -> 0.
     """
-    if billing_interval == "year":
-        return round_cents(Decimal(amount_cents) / 12)
-    if billing_interval == "one_time":
+    months = interval_length_months(billing_interval, interval_months)
+    if months is None:
         return 0
-    return round_cents(amount_cents)
+    return round_cents(Decimal(amount_cents) / months)
 
 
-def monthly_equivalent(total_cents: int, billing_interval: str) -> int:
-    return to_monthly(total_cents, billing_interval)
+def monthly_equivalent(
+    total_cents: int, billing_interval: str, interval_months: int | None = None
+) -> int:
+    return to_monthly(total_cents, billing_interval, interval_months)
 
 
 def annual(monthly_cents: int) -> int:

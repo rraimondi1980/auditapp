@@ -2,6 +2,43 @@
 
 Choices made where the build prompt was silent or ambiguous. Newest at the bottom of each section.
 
+## Locked decisions (confirmed by the product owner, 2026-12-09)
+
+These are settled. Change them only on the owner's explicit instruction. The details are in the
+sections below.
+
+1. **Invoice numbers are not unique.** The same file is still deduplicated by SHA-256
+   (`uploads (customer_id, sha256)`). A different file with the same invoice number from the same
+   vendor is stored and flagged `duplicate_charge`.
+2. **No double counting.**
+   - A `ghost_charge` from `expected_quantity` drops the `seat_jump` for that fingerprint.
+   - A `ghost_charge` from a cancelled item drops `seat_jump`, `price_increase` and `new_item` for
+     that fingerprint.
+3. **The free audit shows total monthly recurring spend**, so the result is never just $0. It is
+   calculated from active baselines, never by summing invoices. It reads "You're paying $X/month
+   ($Y/year) across N vendors.", with one line per currency.
+4. **Baseline comparisons run when the invoice date is on or after** the latest `last_seen_on`
+   (not strictly after), so a re-sent invoice with the same date is still checked.
+5. **Audit conversion on checkout merges data only if the paying account has zero uploads** of its
+   own. Otherwise the lead is just linked.
+6. **Production refuses placeholder secrets** for `JWT_SECRET` and `POSTMARK_INBOUND_PASSWORD`.
+7. **Post-sign-in redirects are protected** against open redirects (same-site paths only).
+8. **Free-audit customers get the synthetic email** `audit-<token>@audit.invalid`.
+9. **Local file storage falls back to `./var/storage`** outside production. Multi-page PDFs fail
+   locally without S3.
+10. **The free-audit headline overpayment counts only published findings (confidence ≥ 0.80).**
+    The threshold is not to be lowered.
+11. **Admin review "edit" re-runs the single rule against the baseline snapshot stored in the
+    finding**, not the live baseline.
+12. **An unknown billing interval is treated as monthly** for monthly-equivalent calculations.
+    Customers can override the billing interval of any line item or expectation. Allowed values:
+    `one_time`, `monthly`, `quarterly`, `yearly`, `custom`. `custom` takes a length in months. See
+    "Billing interval overrides" below.
+13. **Vendor name normalization stays as implemented.** `normalize_vendor()` in
+    `app/diff/normalize.py` lowercases, strips punctuation and drops the suffixes inc, llc, ltd,
+    corp, corporation and co. The small alias map in `app/diff/vendors.py` and the rapidfuzz ≥ 92
+    fallback are unchanged.
+
 ## Environment and tooling
 
 - **Python 3.12 pinned for Render** with `.python-version` (`3.12.10`). Render's default Python is
@@ -96,9 +133,10 @@ Choices made where the build prompt was silent or ambiguous. Newest at the botto
   other. The math check only runs when all three were actually read. Derived values still count
   as "missing" (50) in the line confidence.
 - **Billing interval inference**: an explicit column wins, then wording (annual/yearly/per year →
-  year; monthly/per month → month; setup/onboarding/one-time → one_time), then the period length
-  (25–35 days → month, 300–400 → year), else `unknown`. **`unknown` is treated as monthly** for
-  monthly equivalents.
+  year; quarterly/per quarter/3 months → quarter; monthly/per month → month;
+  setup/onboarding/one-time → one_time), then the period length (25–35 days → month, 85–95 →
+  quarter, 300–400 → year), else `unknown`. **`unknown` is treated as monthly** for monthly
+  equivalents (locked). `custom` is never inferred; only a customer override sets it.
 - **Spreadsheets**: one row = one line item. Rows are grouped into invoices by
   (vendor, invoice_number, invoice_date) when those columns exist, so one export can hold several
   months. Line confidence is 0.95 if description/quantity/unit price/total all mapped by exact
@@ -201,7 +239,8 @@ Choices made where the build prompt was silent or ambiguous. Newest at the botto
   pending, `tick_audits` processes the invoices oldest to newest, scores them, sets `done` and
   emails the result (once, via `email_events`). Files that fail to parse are skipped. Invoices
   held for low confidence are not diffed.
-- **Headline number** counts only *published* findings (confidence ≥ 0.80). This is conservative,
+- **Headline number** counts only *published* findings (confidence ≥ 0.80; locked, do not lower).
+  This is conservative,
   and keeps the rule "never publish a low-confidence finding without review" true for the audit
   number too. Duplicates count their full duplicate total. Price increases count the monthly delta
   × the vendor's audit invoices dated on or after the increase. Formatting rounds to whole
@@ -240,3 +279,38 @@ Choices made where the build prompt was silent or ambiguous. Newest at the botto
 - **Post-sign-in redirect** accepts only same-site paths that start with `/` followed by a
   letter, digit, `.`, `_` or `-`. This rejects `//host` and `/\host`, which would otherwise be an
   open redirect.
+
+## Billing interval overrides (2026-12-09, owner request)
+
+- **Stored values** keep the build prompt's vocabulary, extended with `quarter` and `custom`:
+  `month`, `quarter`, `year`, `custom`, `one_time`, `unknown`. A new `interval_months` column (on
+  `line_items`, `baselines` and `expectations`) holds the length for `custom`, 1–120 months.
+  Migration: `b7e41f0a9c2d_billing_interval_overrides`. It was added as a new migration on top of
+  the committed initial one rather than edited in.
+- **Customer-facing vocabulary** is exactly the owner's list: `one_time`, `monthly`, `quarterly`,
+  `yearly`, `custom`. It maps to `one_time`, `month`, `quarter`, `year` and `custom` respectively.
+  Override endpoints accept only these five values. `interval_months` is required for `custom` and
+  rejected for the others (422). Responses for line items and baselines show the stored value.
+  Expectations echo the customer vocabulary.
+- **Monthly equivalent** is:
+  - `month` and `unknown`: unchanged.
+  - `quarter`: /3.
+  - `year`: /12.
+  - `custom`: /`interval_months`.
+  - `one_time`: 0.
+- **Where it can be set**:
+  - `PATCH /api/line-items/{id}` from an invoice line (Invoices page).
+  - `POST /api/expectations` with `kind: "billing_interval"` (Items page).
+  - An optional `billing_interval` on a `cancelled` or `expected_quantity` expectation.
+  - Admins can also set any stored value, plus `interval_months`, when editing a held invoice.
+- **Overrides stick to the item.** An override is stored as an expectation (one `billing_interval`
+  expectation per item; a new one replaces the old). It is applied to that item's baseline right
+  away, and to every future line with the same fingerprint (or a line that fuzzy-matches that
+  baseline) when invoices are ingested. Line items record `interval_overridden = true`.
+- **Not retroactive**: findings already created keep their numbers. Customers can dismiss them.
+  Deleting an override stops it applying to future invoices, and the baseline follows the next
+  invoice's own interval.
+- **Rules** use the interval length everywhere:
+  - Two intervals of the same length compare unit prices directly; different lengths compare
+    monthly unit prices.
+  - A custom interval of 12+ months uses the line's period end as its renewal date, like yearly.

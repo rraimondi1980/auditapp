@@ -122,6 +122,7 @@ _YEAR_WORDS = re.compile(
     r"\b(annual|annually|yearly|per year|/\s?yr|/\s?year|12[- ]months?|1[- ]year)\b"
 )
 _MONTH_WORDS = re.compile(r"\b(monthly|per month|/\s?mo|/\s?month|1[- ]month)\b")
+_QUARTER_WORDS = re.compile(r"\b(quarterly|per quarter|/\s?qtr|/\s?quarter|3[- ]months?)\b")
 _ONE_TIME_WORDS = re.compile(
     r"\b(one[- ]time|setup|set-up|onboarding|installation|activation fee|hardware)\b"
 )
@@ -137,6 +138,8 @@ def normalize_interval(value) -> str | None:
         return "month"
     if v in {"year", "yearly", "annual", "annually", "yr", "y", "12 months", "per year"}:
         return "year"
+    if v in {"quarter", "quarterly", "qtr", "q", "3 months", "per quarter"}:
+        return "quarter"
     if v in {"one_time", "one-time", "one time", "once", "setup", "onetime"}:
         return "one_time"
     return None
@@ -148,7 +151,8 @@ def infer_interval(
     period_end: date | None,
     explicit: str | None = None,
 ) -> str:
-    """month / year / one_time / unknown, from explicit value, wording, then period length."""
+    """month / quarter / year / one_time / unknown, from an explicit value, wording, then the
+    period length. "custom" is never inferred; customers set it as an override."""
     norm = normalize_interval(explicit)
     if norm:
         return norm
@@ -157,12 +161,16 @@ def infer_interval(
         return "one_time"
     if _YEAR_WORDS.search(d):
         return "year"
+    if _QUARTER_WORDS.search(d):
+        return "quarter"
     if _MONTH_WORDS.search(d):
         return "month"
     if period_start and period_end:
         days = (period_end - period_start).days
         if 300 <= days <= 400:
             return "year"
+        if 85 <= days <= 95:
+            return "quarter"
         if 25 <= days <= 35:
             return "month"
     return "unknown"

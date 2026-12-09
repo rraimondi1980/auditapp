@@ -2,7 +2,16 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Numeric, Text, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, IdMixin, JSONType, UpdatedMixin
@@ -27,6 +36,7 @@ class Baseline(IdMixin, UpdatedMixin, Base):
     unit_price_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
     monthly_equivalent_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
     billing_interval: Mapped[str] = mapped_column(Text, nullable=False)
+    interval_months: Mapped[int | None] = mapped_column(Integer)  # length when interval=custom
     renewal_date: Mapped[date | None] = mapped_column(Date)
     first_seen_invoice_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("invoices.id", ondelete="SET NULL")
@@ -51,8 +61,12 @@ class Expectation(IdMixin, UpdatedMixin, Base):
         ForeignKey("vendors.id", ondelete="CASCADE"), nullable=False
     )
     fingerprint: Mapped[str | None] = mapped_column(Text)  # null means whole vendor
-    kind: Mapped[str] = mapped_column(Text, nullable=False)  # cancelled, expected_quantity
+    # cancelled, expected_quantity, billing_interval
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
     expected_quantity: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    # Customer override of the billing interval for this item (stored vocabulary, see impact.py).
+    billing_interval: Mapped[str | None] = mapped_column(Text)
+    interval_months: Mapped[int | None] = mapped_column(Integer)
     effective_on: Mapped[date] = mapped_column(Date, nullable=False)
     note: Mapped[str | None] = mapped_column(Text)
 

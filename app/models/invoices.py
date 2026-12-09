@@ -13,6 +13,7 @@ from sqlalchemy import (
     Numeric,
     Text,
     UniqueConstraint,
+    false,
     true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -113,8 +114,12 @@ class LineItem(IdMixin, Base):
     quantity: Mapped[Decimal] = mapped_column(Numeric(12, 3), nullable=False, server_default="1")
     unit_price_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
     total_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # month, year, one_time, unknown
+    # month, quarter, year, custom, one_time, unknown ("unknown" is treated as monthly)
     billing_interval: Mapped[str] = mapped_column(Text, nullable=False, server_default="unknown")
+    interval_months: Mapped[int | None] = mapped_column(Integer)  # length when interval=custom
+    interval_overridden: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
     monthly_equivalent_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
     parser_confidence: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     period_start: Mapped[date | None] = mapped_column(Date)

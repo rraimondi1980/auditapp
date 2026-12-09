@@ -136,9 +136,41 @@
     try { return sessionStorage.getItem("invoicedrift.seg"); } catch (e) { return null; }
   }
 
+  /* Billing intervals: stored values -> the customer-facing override choices. */
+  var STORED_TO_CHOICE = {
+    month: "monthly", unknown: "monthly", quarter: "quarterly",
+    year: "yearly", custom: "custom", one_time: "one_time"
+  };
+  var INTERVAL_CHOICES = [
+    ["monthly", "Monthly"], ["quarterly", "Quarterly"], ["yearly", "Yearly"],
+    ["one_time", "One-time"], ["custom", "Custom…"]
+  ];
+
+  /** <select> for an item's billing interval. "unknown" shows as monthly (that's how it's counted). */
+  function intervalSelect(stored, months) {
+    var current = STORED_TO_CHOICE[stored] || "monthly";
+    return '<select class="interval" aria-label="Billing interval" style="width:auto;padding:4px 8px;">' +
+      INTERVAL_CHOICES.map(function (c) {
+        var label = c[0] === "custom" && current === "custom" && months ? "Every " + months + " months" : c[1];
+        if (c[0] === "monthly" && stored === "unknown") label = "Monthly (assumed)";
+        return '<option value="' + c[0] + '"' + (c[0] === current ? " selected" : "") + ">" + label + "</option>";
+      }).join("") + "</select>";
+  }
+
+  /** Turn a picked choice into an API body; asks for the length when "custom". null = cancelled. */
+  function intervalBody(choice, months) {
+    if (choice !== "custom") return { billing_interval: choice };
+    var n = prompt("Billed every how many months? (1-120)", months || 6);
+    if (n === null) return null;
+    n = parseInt(n, 10);
+    if (!(n >= 1 && n <= 120)) { alert("Enter a whole number of months from 1 to 120."); return null; }
+    return { billing_interval: "custom", interval_months: n };
+  }
+
   window.ID = {
     api: api, money: money, moneyWhole: moneyWhole, esc: esc, param: param, $: $,
     notice: notice, getToken: getToken, setToken: setToken, renderShell: renderShell,
-    segment: segment, FLAG_LABELS: FLAG_LABELS
+    segment: segment, FLAG_LABELS: FLAG_LABELS, intervalSelect: intervalSelect,
+    intervalBody: intervalBody
   };
 })();

@@ -20,7 +20,7 @@ from .config import (
     SEAT_JUMP_MIN_UNITS,
     SEAT_JUMP_PCT,
 )
-from .impact import annual, fmt_usd, qty_times_price, to_monthly
+from .impact import annual, fmt_usd, interval_length_months, qty_times_price, to_monthly
 from .types import BaselineV, ExpectationV, InvoiceV, LineV
 
 FLAGS = (
@@ -66,6 +66,7 @@ def _line_value(line: LineV) -> dict:
         "total_cents": line.total_cents,
         "monthly_equivalent_cents": line.monthly_equivalent_cents,
         "billing_interval": line.billing_interval,
+        "interval_months": line.interval_months,
     }
 
 
@@ -78,6 +79,7 @@ def _base_value(base: BaselineV) -> dict:
         "unit_price_cents": base.unit_price_cents,
         "monthly_equivalent_cents": base.monthly_equivalent_cents,
         "billing_interval": base.billing_interval,
+        "interval_months": base.interval_months,
     }
 
 
@@ -95,23 +97,22 @@ def _conf(invoice: InvoiceV, line: LineV, match_conf: float) -> float:
 def price_increase(
     base: BaselineV, line: LineV, invoice: InvoiceV, match_conf: float
 ) -> list[Finding]:
-    if base.billing_interval == line.billing_interval or "one_time" in (
-        base.billing_interval,
-        line.billing_interval,
-    ):
+    base_len = interval_length_months(base.billing_interval, base.interval_months)
+    line_len = interval_length_months(line.billing_interval, line.interval_months)
+    if base_len == line_len or None in (base_len, line_len):
         old, new = base.unit_price_cents, line.unit_price_cents
-        interval = line.billing_interval
+        interval, months = line.billing_interval, line.interval_months
     else:
         # Billing interval changed (e.g. monthly -> annual): compare monthly unit prices.
-        old = to_monthly(base.unit_price_cents, base.billing_interval)
-        new = to_monthly(line.unit_price_cents, line.billing_interval)
-        interval = "month"
+        old = to_monthly(base.unit_price_cents, base.billing_interval, base.interval_months)
+        new = to_monthly(line.unit_price_cents, line.billing_interval, line.interval_months)
+        interval, months = "month", None
     if new <= old:
         return []
     pct = (Decimal(new - old) / old) if old > 0 else None
     if pct is not None and pct < Decimal(str(PRICE_PCT_THRESHOLD)):
         return []
-    monthly = to_monthly(qty_times_price(line.quantity, new - old), interval)
+    monthly = to_monthly(qty_times_price(line.quantity, new - old), interval, months)
     if monthly < PRICE_MIN_MONTHLY_IMPACT_CENTS:
         return []
     high = (
@@ -165,7 +166,9 @@ def seat_jump(
     by_pct = old_q > 0 and (delta / old_q) >= Decimal(str(SEAT_JUMP_PCT))
     if not (by_units or by_pct or old_q == 0):
         return []
-    monthly = to_monthly(qty_times_price(delta, line.unit_price_cents), line.billing_interval)
+    monthly = to_monthly(
+        qty_times_price(delta, line.unit_price_cents), line.billing_interval, line.interval_months
+    )
     desc = f"{line.description}: quantity went from {_q(old_q)} to {_q(new_q)} (+{_q(delta)})"
     exp = _latest(expectations, "expected_quantity", {line.fingerprint, base.fingerprint}, False)
     new_value = _line_value(line)
@@ -237,7 +240,11 @@ def ghost_charge(
         and Decimal(line.quantity) > qexp.expected_quantity
     ):
         extra = Decimal(line.quantity) - qexp.expected_quantity
-        monthly = to_monthly(qty_times_price(extra, line.unit_price_cents), line.billing_interval)
+        monthly = to_monthly(
+            qty_times_price(extra, line.unit_price_cents),
+            line.billing_interval,
+            line.interval_months,
+        )
         return [
             Finding(
                 flag="ghost_charge",
@@ -399,7 +406,8 @@ def line_renewal_date(line: LineV, invoice: InvoiceV) -> date | None:
         return line.renewal_date
     if invoice.renewal_date:
         return invoice.renewal_date
-    if line.billing_interval == "year" and line.period_end:
+    length = interval_length_months(line.billing_interval, line.interval_months) or 0
+    if length >= 12 and line.period_end:
         return line.period_end
     return None
 

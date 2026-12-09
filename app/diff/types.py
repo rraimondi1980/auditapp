@@ -16,6 +16,7 @@ class LineV:
     total_cents: int
     monthly_equivalent_cents: int
     billing_interval: str = "month"
+    interval_months: int | None = None  # length when billing_interval == "custom"
     confidence: float = 1.0
     period_start: date | None = None
     period_end: date | None = None
@@ -47,12 +48,13 @@ class BaselineV:
     unit_price_cents: int
     monthly_equivalent_cents: int
     billing_interval: str = "month"
+    interval_months: int | None = None
     renewal_date: date | None = None
 
 
 @dataclass
 class ExpectationV:
-    kind: str  # cancelled | expected_quantity
+    kind: str  # cancelled | expected_quantity | billing_interval
     effective_on: date
     fingerprint: str | None = None  # None = whole vendor
     expected_quantity: Decimal | None = None

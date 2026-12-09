@@ -45,13 +45,24 @@ class VerifyIn(BaseModel):
     token: str = Field(min_length=10, max_length=200)
 
 
+IntervalChoice = Literal["one_time", "monthly", "quarterly", "yearly", "custom"]
+
+
 class ExpectationIn(BaseModel):
     vendor_id: uuid.UUID
     fingerprint: str | None = None
-    kind: Literal["cancelled", "expected_quantity"]
+    kind: Literal["cancelled", "expected_quantity", "billing_interval"]
     expected_quantity: Decimal | None = Field(default=None, ge=0)
     effective_on: date | None = None
     note: str | None = Field(default=None, max_length=500)
+    # Optional on any kind, required for kind=billing_interval: overrides the item's interval.
+    billing_interval: IntervalChoice | None = None
+    interval_months: int | None = None  # required when billing_interval == "custom"
+
+
+class LineIntervalIn(BaseModel):
+    billing_interval: IntervalChoice
+    interval_months: int | None = None  # required when billing_interval == "custom"
 
 
 class DismissIn(BaseModel):

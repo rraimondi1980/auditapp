@@ -82,11 +82,29 @@
     var full = await ID.api("/api/invoices/" + inv.id);
     var row = document.createElement("tr");
     row.className = "lines";
-    row.innerHTML = '<td colspan="6"><table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Total</th><th>Billing</th></tr></thead><tbody>' +
+    row.innerHTML = '<td colspan="6"><table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Total</th><th>Billing</th><th class="num">Per month</th></tr></thead><tbody>' +
       full.lines.map(function (l) {
-        return "<tr><td>" + ID.esc(l.description) + "</td><td class='num'>" + ID.esc(l.quantity) + "</td><td class='num'>" +
-          ID.money(l.unit_price_cents, full.currency) + "</td><td class='num'>" + ID.money(l.total_cents, full.currency) + "</td><td>" + ID.esc(l.billing_interval) + "</td></tr>";
-      }).join("") + "</tbody></table></td>";
+        return "<tr data-line='" + l.id + "'><td>" + ID.esc(l.description) + "</td><td class='num'>" + ID.esc(l.quantity) + "</td><td class='num'>" +
+          ID.money(l.unit_price_cents, full.currency) + "</td><td class='num'>" + ID.money(l.total_cents, full.currency) + "</td><td>" +
+          ID.intervalSelect(l.billing_interval, l.interval_months) + "</td><td class='num monthly'>" +
+          ID.money(l.monthly_equivalent_cents, full.currency) + "</td></tr>";
+      }).join("") + "</tbody></table><p class='small muted'>Billing wrong? Change it and we'll remember it for this item on future invoices.</p></td>";
+    row.querySelectorAll("tr[data-line]").forEach(function (lr) {
+      var line = full.lines.find(function (l) { return l.id === lr.getAttribute("data-line"); });
+      var sel = lr.querySelector("select.interval");
+      var previous = sel.value;
+      sel.addEventListener("change", async function () {
+        var body = ID.intervalBody(sel.value, line.interval_months);
+        if (!body) { sel.value = previous; return; }
+        try {
+          var updated = await ID.api("/api/line-items/" + line.id, { method: "PATCH", body: body });
+          Object.assign(line, updated);
+          previous = sel.value;
+          lr.querySelector(".monthly").textContent = ID.money(updated.monthly_equivalent_cents, full.currency);
+          ID.notice(msg, "Saved. " + line.description + " will be treated this way on future invoices too.");
+        } catch (err) { ID.notice(msg, err.message, true); }
+      });
+    });
     tr.after(row);
   }
 

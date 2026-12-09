@@ -14,7 +14,7 @@ from app.diff.engine import (
     prior_invoices,
     process_invoice,
 )
-from app.diff.impact import monthly_equivalent
+from app.diff.impact import MAX_CUSTOM_MONTHS, STORED_INTERVALS, monthly_equivalent
 from app.diff.normalize import fingerprint, normalize_text
 from app.diff.types import BaselineV
 from app.diff.vendors import resolve_vendor
@@ -22,7 +22,7 @@ from app.models import Customer, Diff, Invoice, ParseJob, ReviewItem
 from app.models.base import utcnow
 from app.parsing.normalize_output import parse_date
 
-INTERVALS = {"month", "year", "one_time", "unknown"}
+INTERVALS = set(STORED_INTERVALS)
 
 
 def _close(item: ReviewItem, admin: Customer, action: str, extra: dict | None = None) -> None:
@@ -62,11 +62,23 @@ def apply_line_corrections(db: Session, invoice: Invoice, corrected_lines: list[
             li.total_cents = _int(c["total_cents"], "total_cents")
         if "billing_interval" in c:
             if c["billing_interval"] not in INTERVALS:
-                raise HTTPException(422, "billing_interval must be month, year, one_time, unknown")
+                raise HTTPException(
+                    422, "billing_interval must be one of: " + ", ".join(STORED_INTERVALS)
+                )
             li.billing_interval = c["billing_interval"]
+            months = c.get("interval_months")
+            if li.billing_interval == "custom":
+                months = _int(months, "interval_months")
+                if not 1 <= months <= MAX_CUSTOM_MONTHS:
+                    raise HTTPException(422, f"interval_months must be 1-{MAX_CUSTOM_MONTHS}")
+                li.interval_months = months
+            else:
+                li.interval_months = None
         li.description_norm = normalize_text(li.description)
         li.fingerprint = fingerprint(li.sku, li.description)
-        li.monthly_equivalent_cents = monthly_equivalent(li.total_cents, li.billing_interval)
+        li.monthly_equivalent_cents = monthly_equivalent(
+            li.total_cents, li.billing_interval, li.interval_months
+        )
         li.math_ok = True
         li.parser_confidence = Decimal("1.000")  # checked by a human
     db.flush()
@@ -100,6 +112,7 @@ def _snapshot(old_value: dict | None) -> BaselineV | None:
         unit_price_cents=int(ov["unit_price_cents"]),
         monthly_equivalent_cents=int(ov.get("monthly_equivalent_cents", 0)),
         billing_interval=ov.get("billing_interval", "month"),
+        interval_months=ov.get("interval_months"),
     )
 
 
@@ -262,6 +275,7 @@ def item_out(db: Session, item: ReviewItem) -> dict:
                     "unit_price_cents": li.unit_price_cents,
                     "total_cents": li.total_cents,
                     "billing_interval": li.billing_interval,
+                    "interval_months": li.interval_months,
                     "confidence": float(li.parser_confidence or 0),
                     "math_ok": li.math_ok,
                 }

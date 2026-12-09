@@ -6,11 +6,28 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
-from app.models import Baseline, Customer, Expectation, Invoice, ParseJob, Upload, Vendor
+from app.diff.impact import STORED_TO_OVERRIDE
+from app.intervals import (
+    apply_to_baseline,
+    item_fingerprint,
+    parse_override,
+    set_line_interval,
+    upsert_interval_override,
+)
+from app.models import (
+    Baseline,
+    Customer,
+    Expectation,
+    Invoice,
+    LineItem,
+    ParseJob,
+    Upload,
+    Vendor,
+)
 from app.parsing.base import detect_content_type
 from app.pipeline import MAX_FILE_BYTES, store_upload
-from app.schemas.out import baseline_out, invoice_out
-from app.schemas.requests import ExpectationIn
+from app.schemas.out import baseline_out, invoice_out, line_out
+from app.schemas.requests import ExpectationIn, LineIntervalIn
 from app.security import paid_customer
 
 router = APIRouter(prefix="/api", tags=["invoices"])
@@ -170,6 +187,10 @@ def _expectation_out(e: Expectation) -> dict:
         "expected_quantity": str(e.expected_quantity) if e.expected_quantity is not None else None,
         "effective_on": e.effective_on.isoformat(),
         "note": e.note,
+        "billing_interval": STORED_TO_OVERRIDE.get(e.billing_interval)
+        if e.billing_interval
+        else None,
+        "interval_months": e.interval_months,
     }
 
 
@@ -207,6 +228,23 @@ def create_expectation(
             raise HTTPException(422, "expected_quantity is required for this kind")
         if not body.fingerprint:
             raise HTTPException(422, "fingerprint is required for expected_quantity")
+    interval = months = None
+    if body.billing_interval is not None:
+        if not body.fingerprint:
+            raise HTTPException(422, "fingerprint is required to set a billing interval")
+        interval, months = parse_override(body.billing_interval, body.interval_months)
+    elif body.kind == "billing_interval":
+        raise HTTPException(422, "billing_interval is required for this kind")
+    elif body.interval_months is not None:
+        raise HTTPException(422, "interval_months is only used with billing_interval=custom")
+
+    if body.kind == "billing_interval":
+        exp = upsert_interval_override(
+            db, customer.id, vendor.id, body.fingerprint, interval, months, body.note
+        )
+        db.commit()
+        return _expectation_out(exp)
+
     exp = Expectation(
         customer_id=customer.id,
         vendor_id=vendor.id,
@@ -215,10 +253,43 @@ def create_expectation(
         expected_quantity=body.expected_quantity if body.kind == "expected_quantity" else None,
         effective_on=body.effective_on or date.today(),
         note=body.note,
+        billing_interval=interval,
+        interval_months=months,
     )
     db.add(exp)
+    db.flush()
+    if interval is not None:
+        apply_to_baseline(db, customer.id, vendor.id, body.fingerprint, interval, months)
     db.commit()
     return _expectation_out(exp)
+
+
+@router.patch("/line-items/{line_item_id}")
+def set_line_item_interval(
+    line_item_id: uuid.UUID,
+    body: LineIntervalIn,
+    customer: Customer = Depends(paid_customer),
+    db: Session = Depends(get_db),
+):
+    """Override a line item's billing interval. Also remembered for this item on future
+    invoices and applied to its baseline (the Items page)."""
+    li = db.get(LineItem, line_item_id)
+    if li is None or li.customer_id != customer.id:
+        raise HTTPException(404, "Line item not found")
+    interval, months = parse_override(body.billing_interval, body.interval_months)
+    set_line_interval(li, interval, months)
+    if li.vendor_id is not None:
+        upsert_interval_override(
+            db,
+            customer.id,
+            li.vendor_id,
+            item_fingerprint(db, li),
+            interval,
+            months,
+            note="Set on an invoice line",
+        )
+    db.commit()
+    return line_out(li)
 
 
 @router.delete("/expectations/{expectation_id}", status_code=204)
