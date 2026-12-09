@@ -65,14 +65,14 @@
           <div class="invoice">
             <div class="invoice__head">
               <div>
-                <p class="invoice__kicker">Invoice · Example</p>
-                <p class="invoice__vendor">Microsoft 365</p>
+                <p class="invoice__kicker">Vendor bills · Example</p>
+                <p class="invoice__vendor">Your vendor bills</p>
               </div>
-              <p class="invoice__meta">INV-20431<br>Jan 1 – Jan 31, 2027</p>
+              <p class="invoice__meta">5 invoices<br>Jan 1 – Jan 31, 2027</p>
             </div>
             <div class="invoice__scroll">
               <table class="invoice__table">
-                <caption class="sr-only">Example invoice with three flagged lines</caption>
+                <caption class="sr-only">Example month of vendor bills with three flagged lines</caption>
                 <thead>
                   <tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Unit</th><th scope="col">Amount</th></tr>
                 </thead>
@@ -87,42 +87,48 @@
                     <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">1</span>Ghost charge</span><span>25 seats billed, you use 21</span><span class="flag-note__amount">+$88.00/mo</span></span></td>
                   </tr>
                   <tr class="is-flagged">
-                    <td>Exchange Online (Plan 1)</td>
-                    <td class="num">6</td>
-                    <td class="num"><s class="was">$4.00</s> $4.40</td>
-                    <td class="num">$26.40</td>
+                    <td>Office cleaning, weekly visits</td>
+                    <td class="num">4</td>
+                    <td class="num"><s class="was">$180.00</s> $198.00</td>
+                    <td class="num">$792.00</td>
                   </tr>
                   <tr class="invoice__note">
-                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">2</span>Price increase</span><span>$4.00 → $4.40 per seat (+10%)</span><span class="flag-note__amount">+$2.40/mo</span></span></td>
+                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">2</span>Price increase</span><span>$180.00 → $198.00 per visit (+10%)</span><span class="flag-note__amount">+$72.00/mo</span></span></td>
                   </tr>
                   <tr>
-                    <td>Microsoft 365 Business Basic</td>
-                    <td class="num">3</td>
-                    <td class="num">$6.00</td>
-                    <td class="num">$18.00</td>
+                    <td>Business phone lines</td>
+                    <td class="num">8</td>
+                    <td class="num">$30.00</td>
+                    <td class="num">$240.00</td>
                   </tr>
                   <tr class="is-flagged">
-                    <td>Teams Phone Standard</td>
+                    <td>Fleet vehicle rental, cargo van</td>
                     <td class="num">4</td>
-                    <td class="num">$10.00</td>
-                    <td class="num">$40.00</td>
+                    <td class="num">$650.00</td>
+                    <td class="num">$2,600.00</td>
                   </tr>
                   <tr class="invoice__note">
-                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">3</span>New item</span><span>Not on last month's invoice</span><span class="flag-note__amount">+$40.00/mo</span></span></td>
+                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">3</span>Duplicate charge</span><span>The same van is billed twice</span><span class="flag-note__amount">+$650.00/mo</span></span></td>
+                  </tr>
+                  <tr>
+                    <td>Uniform rental</td>
+                    <td class="num">12</td>
+                    <td class="num">$9.50</td>
+                    <td class="num">$114.00</td>
                   </tr>
                   <tr class="invoice__total">
                     <td colspan="3">Total</td>
-                    <td class="num">$634.40</td>
+                    <td class="num">$4,296.00</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="invoice__foot">
-              <span>3 findings on this invoice</span>
-              <span class="num">+$130.40/mo · +$1,564.80/yr</span>
+              <span>3 findings this month</span>
+              <span class="num">+$810.00/mo · +$9,720.00/yr</span>
             </div>
           </div>
-          <figcaption class="figure-caption">Example: every line checked against last month's invoice.</figcaption>
+          <figcaption class="figure-caption">Example: every line checked against last month's invoices.</figcaption>
         </figure>
       </div>
     </div>
@@ -141,7 +147,7 @@
         <li class="step">
           <span class="step__num" aria-hidden="true">02</span>
           <h3 class="step__title">We read every line</h3>
-          <p class="step__text">Each invoice becomes line items: seats, devices, licenses, mailboxes, unit prices. We compare them with last month.</p>
+          <p class="step__text">Each invoice becomes line items: seats, devices, licenses, vehicles, service visits, unit prices. We compare them with last month.</p>
         </li>
         <li class="step">
           <span class="step__num" aria-hidden="true">03</span>
@@ -191,13 +197,15 @@
         <p class="vendors__label">Works with the vendors you already pay:</p>
         <ul class="vendors__list">
           <li>Microsoft 365</li>
-          <li>Adobe</li>
-          <li>Zoom</li>
           <li>QuickBooks</li>
-          <li>Dentrix</li>
+          <li>Gusto</li>
+          <li>Verizon</li>
+          <li>Cintas</li>
+          <li>ADT</li>
           <li>Clio</li>
+          <li>Dentrix</li>
           <li>AppFolio</li>
-          <li class="vendors__more">backup and antivirus services, and more</li>
+          <li class="vendors__more">and anything billed per seat, line, device or location</li>
         </ul>
       </div>
     </div>
