@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvoiceDrift for managed service providers</title>
+<meta name="description" content="MSPs: catch the endpoints, seats and backup devices you're still paying for after a client offboards.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="logo" href="/?seg=msp">Invoice<span>Drift</span></a>
+  <span class="spacer"></span>
+  <nav class="nav"><a href="#pricing">Pricing</a><a href="/signup.html?seg=msp">Sign in</a></nav>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <h1>Stop paying for endpoints your clients already offboarded.</h1>
+    <p class="lead">Your vendor bills are per seat, per device, per license, and they only ever go up. Forward your distributor and vendor invoices; InvoiceDrift flags RMM agents, backup devices, antivirus seats and Microsoft 365 licenses that are still billed after a client leaves, plus quiet price hikes and duplicate charges.</p>
+
+    <div class="card" style="max-width:620px;margin-top:24px;">
+      <h2>Free audit of your vendor bills</h2>
+      <p class="muted">Upload about 3 months of invoices: Microsoft 365, ConnectWise, Kaseya, your backup and antivirus vendors. No account, no card. You get back the total potential overpayment.</p>
+      <div id="audit-msg" class="hidden"></div>
+      <form id="audit-form" class="inline-form">
+        <input type="email" id="audit-email" required placeholder="you@yourmsp.com" aria-label="Email address" autocomplete="email">
+        <button type="submit">Start free audit</button>
+      </form>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <h2>What MSPs find</h2>
+    <div class="grid cols-3">
+      <div class="card tight"><h3>Ghost endpoints</h3><p class="muted small">"I only use 40 of these": we flag every month you're billed for 46.</p></div>
+      <div class="card tight"><h3>License creep</h3><p class="muted small">Microsoft 365 seat counts that grow while your client headcount doesn't.</p></div>
+      <div class="card tight"><h3>Backup device drift</h3><p class="muted small">Protected devices still billed after the hardware was retired.</p></div>
+      <div class="card tight"><h3>Price increases</h3><p class="muted small">Per-agent prices that rise a few percent at renewal.</p></div>
+      <div class="card tight"><h3>Duplicate charges</h3><p class="muted small">The same SKU twice, on one invoice or across two.</p></div>
+      <div class="card tight"><h3>Renewals coming up</h3><p class="muted small">Annual terms 45 days before they roll over.</p></div>
+    </div>
+  </div></section>
+
+  <section class="section" id="pricing"><div class="wrap">
+    <div class="card soft" style="max-width:520px;">
+      <h2>One plan</h2>
+      <p class="price">$75<span class="muted" style="font-size:1rem;font-weight:500;"> USD / month</span></p>
+      <p>Flat price. No tiers, no per-seat pricing, however many clients you manage.</p>
+      <a class="btn" href="/signup.html?seg=msp">Get started</a>
+    </div>
+  </div></section>
+</main>
+<footer class="site"><div class="wrap">InvoiceDrift: invoice checks for any business billed per seat, device or license. <a href="/">Main site</a></div></footer>
+
+<script src="/app.js"></script>
+<script>
+ID.$("#audit-form").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  try {
+    var r = await ID.api("/api/audit/start", { body: { email: ID.$("#audit-email").value, industry: "msp" }, auth: false });
+    location.href = "/audit.html?t=" + encodeURIComponent(r.audit_token) + "&seg=msp";
+  } catch (err) { ID.notice(ID.$("#audit-msg"), err.message, true); }
+});
+</script>
+</body>
+</html>

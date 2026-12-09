@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Items · InvoiceDrift</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="wrap">
+  <h1>What you're billed for</h1>
+  <p class="muted">Every recurring line item we've seen, per vendor. Tell us what's true so we can catch ghost charges: mark items you cancelled, or how many seats or devices you actually use.</p>
+  <div id="msg" class="hidden"></div>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Vendor</th><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Monthly</th><th>Renews</th><th></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+(async function () {
+  var msg = ID.$("#msg");
+  if (!(await ID.renderShell({ requirePaid: true }))) return;
+
+  function expText(e) {
+    if (e.kind === "cancelled") return "Cancelled " + e.effective_on;
+    return "You use " + e.expected_quantity;
+  }
+
+  async function load() {
+    var items = await ID.api("/api/items");
+    var tbody = ID.$("#rows");
+    if (!items.length) { tbody.innerHTML = '<tr><td colspan="7" class="muted">No items yet. <a href="/invoices.html">Upload</a> or forward an invoice to get started.</td></tr>'; return; }
+    tbody.innerHTML = "";
+    items.forEach(function (it) {
+      var tr = document.createElement("tr");
+      var exps = it.expectations.map(function (e) {
+        return '<span class="badge ok">' + ID.esc(expText(e)) + '</span> <button class="ghost small" data-undo="' + e.id + '">Undo</button>';
+      }).join(" ");
+      tr.innerHTML =
+        "<td>" + ID.esc(it.vendor) + "</td>" +
+        "<td>" + ID.esc(it.description) + (it.status === "absent" ? ' <span class="badge">not on last invoice</span>' : "") +
+        (exps ? '<div style="margin-top:6px;">' + exps + "</div>" : "") + "</td>" +
+        '<td class="num">' + ID.esc(it.quantity) + "</td>" +
+        '<td class="num">' + ID.money(it.unit_price_cents) + "</td>" +
+        '<td class="num">' + ID.money(it.monthly_cost_cents) + "</td>" +
+        "<td>" + ID.esc(it.renewal_date || "") + "</td>" +
+        '<td><div class="row" style="gap:6px;flex-wrap:nowrap;">' +
+        '<button class="secondary small" data-act="cancel">I cancelled this</button>' +
+        '<button class="ghost small" data-act="qty">I only use N</button></div></td>';
+      tr.querySelector('[data-act="cancel"]').addEventListener("click", async function () {
+        await ID.api("/api/expectations", { body: { vendor_id: it.vendor_id, fingerprint: it.fingerprint, kind: "cancelled", effective_on: new Date().toISOString().slice(0, 10) } });
+        ID.notice(msg, "Noted. If " + it.description + " is still billed after the next billing cycle, it will show up as a ghost charge.");
+        load();
+      });
+      tr.querySelector('[data-act="qty"]').addEventListener("click", async function () {
+        var n = prompt("How many of \"" + it.description + "\" do you actually use?", it.quantity);
+        if (n === null || n.trim() === "" || isNaN(Number(n))) return;
+        await ID.api("/api/expectations", { body: { vendor_id: it.vendor_id, fingerprint: it.fingerprint, kind: "expected_quantity", expected_quantity: Number(n), effective_on: new Date().toISOString().slice(0, 10) } });
+        ID.notice(msg, "Saved. We'll flag any billing above " + n + ".");
+        load();
+      });
+      tr.querySelectorAll("[data-undo]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          await ID.api("/api/expectations/" + b.getAttribute("data-undo"), { method: "DELETE" });
+          load();
+        });
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  await load();
+})().catch(function (err) { ID.notice(ID.$("#msg"), err.message, true); });
+</script>
+</body>
+</html>

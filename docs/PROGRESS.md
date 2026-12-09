@@ -5,3 +5,4 @@
 - Day 3 (2026-12-09): diff engine. Vendor resolution, fingerprints, matching, six rules, confidence + publish gate, baselines, review items; both spec changes (non-unique invoice numbers, ghost/seat dedupe). 54 tests green.
 - Day 4 (2026-12-09): digest builder + HTML/text templates, Postmark sender, weekly digest and monthly nudge jobs, /api/digests (+ preview), /api/diffs (+ dismiss), unsubscribe link. 65 tests green.
 - Day 5 (2026-12-09): Stripe Checkout, Customer Portal, webhook with signature check + idempotency (4 events), payment-failed email, 402 paywall, audit-lead conversion on checkout. 70 tests green.
+- Day 6 (2026-12-09): free audit funnel (+ recurring monthly spend), audit result email, cleanup, admin review API, all frontend pages incl. for/msp.html and admin review. Smoke-tested every page on a live uvicorn. 83 tests green.

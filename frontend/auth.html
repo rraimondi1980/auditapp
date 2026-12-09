@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signing in · InvoiceDrift</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap"><a class="logo" href="/">Invoice<span>Drift</span></a></div></header>
+<main class="narrow">
+  <div class="card">
+    <h1 style="font-size:1.5rem;" id="title">Signing you in…</h1>
+    <div id="msg" class="hidden"></div>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+(async function () {
+  var token = ID.param("token");
+  // Drop the token from the address bar and history.
+  history.replaceState(null, "", "/auth.html");
+  if (!token) { ID.$("#title").textContent = "Missing sign-in link"; return; }
+  try {
+    var r = await ID.api("/api/auth/verify", { body: { token: token }, auth: false });
+    ID.setToken(r.access_token);
+    var next = null;
+    try { next = sessionStorage.getItem("invoicedrift.next"); sessionStorage.removeItem("invoicedrift.next"); } catch (e) {}
+    location.replace(next && next.charAt(0) === "/" && next.charAt(1) !== "/" ? next : "/dashboard.html");
+  } catch (err) {
+    ID.$("#title").textContent = "That link didn't work";
+    ID.$("#msg").innerHTML = ID.esc(err.message) + '. <a href="/signup.html">Get a new link</a>.';
+    ID.$("#msg").className = "notice error";
+  }
+})();
+</script>
+</body>
+</html>

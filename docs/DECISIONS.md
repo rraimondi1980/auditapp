@@ -65,6 +65,19 @@ Choices made where the build prompt was silent or ambiguous. Newest at the botto
   *Same principle, my extension:* a `ghost_charge` because the item was **cancelled** already
   counts the whole line. It therefore also drops `seat_jump`, `price_increase` and `new_item` for
   that fingerprint.
+- **2026-12-09: the audit result also shows recurring monthly spend**, so a visitor never sees
+  only a $0 result. After all audit invoices are processed oldest to newest, spend is the sum of
+  `monthly_equivalent_cents` over the audit customer's **active** baselines, excluding `one_time`
+  items, grouped by currency. Uploaded invoices are never summed directly, because 3 months would
+  triple the number. Baselines have no currency column, so each baseline uses the currency of its
+  `last_invoice`. The result is stored in `audit_leads.findings_summary` as
+  `{"recurring_monthly_cents": {"USD": 428000}, "vendor_count": 7, "counts": {...}}`, with no new
+  column or migration (`counts` is kept in the same JSON). `GET /api/audit/{token}` returns
+  `recurring_monthly_cents` and `vendor_count`, and still no line-level details. `audit.html` and
+  `audit_result.html.j2` show "You're paying $4,280/month ($51,360/year) across 7 vendors." With
+  more than one currency, each currency gets its own line ending in "in USD" / "in CAD", and the
+  last line adds ", across N vendors.". Next comes the overpayment number, or "No overpayments
+  found in these invoices", then the creep sentence. Tests are in `tests/test_audit.py`.
 
 ## Ingest (Day 2)
 
@@ -177,3 +190,44 @@ Choices made where the build prompt was silent or ambiguous. Newest at the botto
   expectations, findings and review items move to the paying account, but only when that account
   has no uploads of its own yet. Otherwise only the link is recorded, so two sets of baselines are
   never merged automatically.
+
+## Free audit, admin review and frontend (Day 6)
+
+- **Audit customers get a synthetic email** (`audit-<token>@audit.invalid`). `customers.email` is
+  unique, and the visitor may already be, or later become, a real customer. The real email lives
+  on `audit_leads.email`. Audit customers cannot log in (401).
+- **Audit flow**: `start` → `upload` (12 files in total per audit) → `finish` sets `processing`.
+  The worker parses audit files but does not diff them. Once no parse jobs for that audit are
+  pending, `tick_audits` processes the invoices oldest to newest, scores them, sets `done` and
+  emails the result (once, via `email_events`). Files that fail to parse are skipped. Invoices
+  held for low confidence are not diffed.
+- **Headline number** counts only *published* findings (confidence ≥ 0.80). This is conservative,
+  and keeps the rule "never publish a low-confidence finding without review" true for the audit
+  number too. Duplicates count their full duplicate total. Price increases count the monthly delta
+  × the vendor's audit invoices dated on or after the increase. Formatting rounds to whole
+  dollars ("$4,280").
+- **Rate limits on the audit**: start 5/h, upload 30/h, finish 10/h, and result polling 600/h per
+  IP.
+- **Cleanup**: `app/jobs/cleanup.py` deletes unconverted audit data after 30 days (S3 objects +
+  the audit customer, which cascades) and prunes rate-limit rows. It runs hourly inside the worker
+  rather than as a third cron, to keep render.yaml as specified. It also runs standalone with
+  `python -m app.jobs.cleanup`.
+- **Admin review**:
+  - `approve` on a held invoice runs the full diff + baseline update (counted as fully confident).
+  - `edit` applies corrections (vendor name, date, number, total, and per-line description,
+    quantity, unit price, total, interval), then does the same.
+  - `approve` on a finding publishes it.
+  - `edit` on a finding corrects the line, then re-runs that one rule against the baseline
+    *snapshot stored in the finding*. The live baseline already reflects this invoice. If the
+    correction makes the issue go away, the finding is `rejected`.
+  - `approve` on `parse_failed` re-queues the parse job. `email_body` items can only be
+    acknowledged.
+  - Audit customers' items show up marked "(free audit)".
+- **Frontend**: the JWT is kept in `localStorage`. On 401 the page goes to `signup.html?next=...`,
+  and `auth.html` sends the user back there after sign-in. `?seg=` is remembered in
+  `sessionStorage` and sent as `industry` on signup and audit start. The sign-up form's optional
+  "What best describes you?" select lists every segment equally. Digest HTML is shown in a
+  sandboxed `iframe srcdoc`.
+- **Vertical neutrality is tested**: `tests/test_audit.py` scans `app/` and `frontend/` for "msp"
+  copy (outside `frontend/for/msp.html`, the `?seg=msp` passthrough and the segment option value)
+  and for the word "SaaS".

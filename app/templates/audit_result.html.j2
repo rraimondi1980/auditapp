@@ -1,0 +1,10 @@
+{% extends "_layout.html.j2" %}
+{% set title = "Your InvoiceDrift audit result" %}
+{% block body %}
+{% for line in spend %}
+<p style="margin:0 0 6px;font-size:20px;font-weight:700;line-height:1.35;">{{ line }}</p>
+{% endfor %}
+<p style="margin:16px 0 16px;font-size:17px;{% if has_overpayment %}color:#b42318;font-weight:700;{% endif %}">{{ overpayment }}</p>
+<p style="margin:0 0 24px;">{{ creep }}</p>
+<p style="margin:0;"><a href="{{ signup_url }}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:600;">See the details: $75/month</a></p>
+{% endblock %}

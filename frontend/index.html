@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvoiceDrift: find the charges you shouldn't be paying</title>
+<meta name="description" content="Forward your vendor invoices. InvoiceDrift catches seats you no longer use, quiet price hikes, duplicate charges and surprise renewals.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="logo" href="/">Invoice<span>Drift</span></a>
+  <span class="spacer"></span>
+  <nav class="nav"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="/signup.html">Sign in</a></nav>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <h1 id="headline">Find the charges you shouldn't be paying.</h1>
+    <p class="lead" id="subhead">Forward your vendor invoices. We catch seats you no longer use, quiet price hikes, duplicate charges and surprise renewals.</p>
+
+    <div class="card" style="max-width:620px;margin-top:24px;" id="audit">
+      <h2>Free audit: see what you're overpaying</h2>
+      <p class="muted">Upload about 3 months of invoices (PDF, CSV or Excel). No account, no card. You get back one number: the total potential overpayment we find.</p>
+      <div id="audit-msg" class="hidden"></div>
+      <form id="audit-form" class="stack">
+        <div class="inline-form">
+          <input type="email" id="audit-email" required placeholder="you@company.com" aria-label="Email address" autocomplete="email">
+          <button type="submit">Start free audit</button>
+        </div>
+        <p class="small muted">We email you the result. One email, no spam.</p>
+      </form>
+    </div>
+  </div></section>
+
+  <section class="section" id="how"><div class="wrap">
+    <h2>How it works</h2>
+    <div class="grid cols-3">
+      <div class="card"><h3>1. Forward your invoices</h3><p class="muted">Every account gets a private forwarding address. Forward vendor invoice emails, or upload PDFs and spreadsheets.</p></div>
+      <div class="card"><h3>2. We read every line</h3><p class="muted">Each invoice becomes line items: seats, devices, licenses, mailboxes, unit prices. We compare them with last month.</p></div>
+      <div class="card"><h3>3. Get a weekly digest</h3><p class="muted">One email a week with what changed and what it costs you, per month and per year.</p></div>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <h2>What we catch</h2>
+    <div class="grid cols-3" id="catches">
+      <div class="card tight"><h3>Ghost charges</h3><p class="muted small">Seats and devices still billed after you removed them, or more than you actually use.</p></div>
+      <div class="card tight"><h3>Quiet price hikes</h3><p class="muted small">Unit prices that creep up a few percent at a time.</p></div>
+      <div class="card tight"><h3>Seat-count jumps</h3><p class="muted small">Quantities that grow without anyone asking for them.</p></div>
+      <div class="card tight"><h3>Duplicate charges</h3><p class="muted small">The same charge twice, on one invoice or across two.</p></div>
+      <div class="card tight"><h3>New line items</h3><p class="muted small">Add-ons that appear on a bill you thought you knew.</p></div>
+      <div class="card tight"><h3>Upcoming renewals</h3><p class="muted small">Annual plans that are about to roll over, with time to decide.</p></div>
+    </div>
+    <p class="muted small" style="margin-top:16px;" id="examples">Works with the vendors you already pay: Microsoft 365, Adobe, Zoom, QuickBooks, Dentrix, Clio, AppFolio, backup and antivirus services, and more.</p>
+  </div></section>
+
+  <section class="section" id="pricing"><div class="wrap">
+    <div class="card soft" style="max-width:520px;">
+      <h2>One plan</h2>
+      <p class="price">$75<span class="muted" style="font-size:1rem;font-weight:500;"> USD / month</span></p>
+      <p>Flat price. No tiers, no per-seat pricing. Cancel any time.</p>
+      <a class="btn" id="signup-link" href="/signup.html">Get started</a>
+    </div>
+  </div></section>
+</main>
+
+<footer class="site"><div class="wrap">InvoiceDrift: invoice checks for businesses and households billed per seat, device or license.</div></footer>
+
+<script src="/app.js"></script>
+<script>
+(function () {
+  var seg = ID.segment();
+  if (seg) ID.$("#signup-link").href = "/signup.html?seg=" + encodeURIComponent(seg);
+  ID.$("#audit-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var btn = e.target.querySelector("button");
+    btn.disabled = true;
+    try {
+      var r = await ID.api("/api/audit/start", {
+        body: { email: ID.$("#audit-email").value, industry: ID.segment() }, auth: false
+      });
+      location.href = "/audit.html?t=" + encodeURIComponent(r.audit_token);
+    } catch (err) {
+      ID.notice(ID.$("#audit-msg"), err.message, true);
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

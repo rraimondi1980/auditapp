@@ -7,7 +7,17 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-from app.routers import auth, billing, diffs, digests, forwarding, inbound, invoices
+from app.routers import (
+    admin,
+    audit,
+    auth,
+    billing,
+    diffs,
+    digests,
+    forwarding,
+    inbound,
+    invoices,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("app")
@@ -49,7 +59,7 @@ def healthz() -> dict:
     return {"ok": True}
 
 
-for module in (auth, billing, forwarding, inbound, invoices, diffs, digests):
+for module in (auth, billing, forwarding, inbound, invoices, diffs, digests, audit, admin):
     app.include_router(module.router)
 
 # Static frontend is mounted last so /api routes take precedence.

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digests · InvoiceDrift</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="wrap stack">
+  <div class="row"><h1 style="margin:0;">Weekly digests</h1><span class="spacer"></span>
+    <button class="secondary small" id="preview">Preview this week's digest</button></div>
+  <div id="msg" class="hidden"></div>
+  <div class="card table-wrap">
+    <table><thead><tr><th>Week</th><th>Subject</th><th class="num">Findings</th><th class="num">Per month</th><th>Status</th><th></th></tr></thead>
+      <tbody id="rows"></tbody></table>
+  </div>
+  <iframe class="digest hidden" id="frame" sandbox title="Digest preview"></iframe>
+</main>
+<script src="/app.js"></script>
+<script>
+(async function () {
+  if (!(await ID.renderShell({ requirePaid: true }))) return;
+  var frame = ID.$("#frame");
+  function show(html) { frame.srcdoc = html; frame.classList.remove("hidden"); frame.scrollIntoView({ behavior: "smooth" }); }
+
+  ID.$("#preview").addEventListener("click", async function () {
+    var p = await ID.api("/api/digests/preview", { method: "POST" });
+    ID.notice(ID.$("#msg"), p.would_send ? "This is what would be sent on Monday: " + p.subject : "Nothing to send this week so far.");
+    show(p.html);
+  });
+
+  var list = await ID.api("/api/digests");
+  var tbody = ID.$("#rows");
+  tbody.innerHTML = list.length ? "" : '<tr><td colspan="6" class="muted">No digests sent yet. They go out on Mondays.</td></tr>';
+  list.forEach(function (d) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + ID.esc(d.period_start) + " – " + ID.esc(d.period_end) + "</td><td>" + ID.esc(d.subject) +
+      "</td><td class='num'>" + d.diff_count + "</td><td class='num'>" + ID.money(d.total_monthly_impact_cents) +
+      "</td><td>" + ID.esc(d.status) + "</td><td><button class='ghost small'>View</button></td>";
+    tr.querySelector("button").addEventListener("click", async function () {
+      show((await ID.api("/api/digests/" + d.id)).html);
+    });
+    tbody.appendChild(tr);
+  });
+})().catch(function (err) { ID.notice(ID.$("#msg"), err.message, true); });
+</script>
+</body>
+</html>

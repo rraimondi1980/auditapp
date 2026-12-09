@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review queue · InvoiceDrift</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="wrap stack">
+  <h1>Review queue</h1>
+  <p class="muted">Low-confidence reads and findings wait here for a human glance. Nothing in this list reaches a customer until it's approved.</p>
+  <div id="msg" class="hidden"></div>
+  <div id="items" class="stack"></div>
+</main>
+<script src="/app.js"></script>
+<script>
+(async function () {
+  var msg = ID.$("#msg");
+  var me = await ID.renderShell();
+  if (!me) return;
+  if (!me.is_admin) { ID.notice(msg, "Admins only.", true); return; }
+
+  var REASONS = {
+    low_invoice_confidence: "Invoice read with low confidence",
+    low_line_confidence: "Finding from a low-confidence line",
+    math_mismatch: "Quantity × price doesn't match the total",
+    vendor_unresolved: "No vendor name found",
+    parse_failed: "Couldn't read the file",
+    email_body: "Email without attachment"
+  };
+
+  function linesTable(inv) {
+    return '<div class="table-wrap"><table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit (cents)</th><th class="num">Total (cents)</th><th>Billing</th><th class="num">Conf.</th></tr></thead><tbody>' +
+      inv.lines.map(function (l) {
+        return '<tr data-line="' + l.id + '"><td><input data-f="description" value="' + ID.esc(l.description) + '"></td>' +
+          '<td class="num"><input data-f="quantity" value="' + ID.esc(l.quantity) + '" style="width:80px"></td>' +
+          '<td class="num"><input data-f="unit_price_cents" value="' + l.unit_price_cents + '" style="width:110px"></td>' +
+          '<td class="num"><input data-f="total_cents" value="' + l.total_cents + '" style="width:110px"></td>' +
+          '<td><select data-f="billing_interval">' + ["month", "year", "one_time", "unknown"].map(function (v) {
+            return "<option" + (v === l.billing_interval ? " selected" : "") + ">" + v + "</option>"; }).join("") + "</select></td>" +
+          '<td class="num">' + l.confidence.toFixed(2) + (l.math_ok ? "" : " ⚠") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+
+  function collect(card, item) {
+    var corrected = {};
+    var v = card.querySelector('[data-inv="vendor_name"]');
+    if (v && v.value.trim() && v.value.trim() !== (item.invoice.vendor_name || "")) corrected.vendor_name = v.value.trim();
+    var d = card.querySelector('[data-inv="invoice_date"]');
+    if (d && d.value) corrected.invoice_date = d.value;
+    corrected.lines = Array.prototype.map.call(card.querySelectorAll("[data-line]"), function (tr) {
+      var o = { id: tr.getAttribute("data-line") };
+      tr.querySelectorAll("[data-f]").forEach(function (inp) {
+        var f = inp.getAttribute("data-f");
+        o[f] = (f === "unit_price_cents" || f === "total_cents") ? parseInt(inp.value, 10) : inp.value;
+      });
+      return o;
+    });
+    return corrected;
+  }
+
+  async function act(item, action, card) {
+    var body = { action: action };
+    if (action === "edit") body.corrected = collect(card, item);
+    try {
+      await ID.api("/api/admin/review/" + item.id + "/resolve", { body: body });
+      card.remove();
+      if (!ID.$("#items").children.length) ID.$("#items").innerHTML = '<p class="muted">Queue is empty.</p>';
+    } catch (err) { ID.notice(msg, err.message, true); }
+  }
+
+  var items = await ID.api("/api/admin/review");
+  var box = ID.$("#items");
+  if (!items.length) { box.innerHTML = '<p class="muted">Queue is empty.</p>'; return; }
+  items.forEach(function (item) {
+    var card = document.createElement("div");
+    card.className = "card stack";
+    var html = '<div class="row"><span class="badge medium">' + ID.esc(REASONS[item.reason] || item.reason) + '</span>' +
+      '<span class="muted small">' + ID.esc(item.customer.email) + (item.customer.kind === "audit" ? " (free audit)" : "") +
+      " · " + ID.esc((item.created_at || "").slice(0, 16).replace("T", " ")) + "</span></div>";
+    if (item.diff) {
+      html += '<div><strong>' + ID.esc(ID.FLAG_LABELS[item.diff.flag] || item.diff.flag) + ":</strong> " + ID.esc(item.diff.description) +
+        ' <span class="muted">(' + ID.money(item.diff.monthly_impact_cents) + "/month, confidence " + item.diff.confidence.toFixed(2) + ")</span></div>";
+    }
+    if (item.invoice) {
+      var inv = item.invoice;
+      html += '<div class="grid cols-2"><div class="field"><label>Vendor</label><input data-inv="vendor_name" value="' + ID.esc(inv.vendor_name || "") + '"></div>' +
+        '<div class="field"><label>Invoice date</label><input type="date" data-inv="invoice_date" value="' + ID.esc(inv.invoice_date || "") + '"></div></div>' +
+        '<p class="small muted">#' + ID.esc(inv.invoice_number || "—") + " · total " + ID.money(inv.total_cents, inv.currency) +
+        " · invoice confidence " + inv.confidence.toFixed(2) + "</p>" + linesTable(inv);
+    }
+    if (item.resolution && item.resolution.error) html += '<p class="notice error">' + ID.esc(item.resolution.error) + "</p>";
+    if (item.resolution && item.resolution.subject) html += '<p class="small">Subject: ' + ID.esc(item.resolution.subject) + "</p>";
+    html += '<div class="row"><button data-a="approve">' + (item.reason === "parse_failed" ? "Retry parse" : "Approve") + "</button>" +
+      (item.invoice ? '<button class="secondary" data-a="edit">Save edits &amp; approve</button>' : "") +
+      '<button class="danger" data-a="reject">Reject</button></div>';
+    card.innerHTML = html;
+    card.querySelectorAll("[data-a]").forEach(function (b) {
+      b.addEventListener("click", function () { act(item, b.getAttribute("data-a"), card); });
+    });
+    box.appendChild(card);
+  });
+})().catch(function (err) { ID.notice(ID.$("#msg"), err.message, true); });
+</script>
+</body>
+</html>

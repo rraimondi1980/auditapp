@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · InvoiceDrift</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="wrap">
+  <div id="msg" class="hidden"></div>
+
+  <section id="subscribe" class="card soft hidden" style="max-width:620px;">
+    <h2>Start checking your invoices</h2>
+    <p>One plan: <strong>$75 USD/month</strong>, flat. No tiers, no per-seat pricing. Cancel any time.</p>
+    <button id="checkout">Subscribe with Stripe</button>
+  </section>
+
+  <section id="paid" class="hidden stack">
+    <div class="row"><h1 style="margin:0;">This week</h1><span class="spacer"></span>
+      <button class="ghost small" id="portal">Billing</button></div>
+    <div class="grid cols-3">
+      <div class="card stat"><div class="label">Changes / month</div><div class="value" id="t-month">—</div></div>
+      <div class="card stat"><div class="label">Changes / year</div><div class="value" id="t-year">—</div></div>
+      <div class="card stat"><div class="label">Open findings</div><div class="value" id="t-count">—</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Your forwarding address</h2>
+      <p class="muted">Forward vendor invoice emails here (or set up an auto-forward rule). PDFs, images and spreadsheets are read automatically.</p>
+      <div class="row"><div class="copybox" id="fwd" style="flex:1 1 260px;">—</div>
+        <button class="secondary small" id="copy">Copy</button>
+        <button class="ghost small" id="rotate" title="Use if the address leaked or spam arrives">New address</button></div>
+      <p class="small muted" style="margin-top:10px;">Or <a href="/invoices.html">upload invoices</a> directly.</p>
+    </div>
+
+    <div class="card">
+      <div class="row"><h2 style="margin:0;">Findings</h2><span class="spacer"></span>
+        <label class="small muted" style="font-weight:500;margin:0;"><input type="checkbox" id="digest-on" style="width:auto;"> Weekly digest email</label></div>
+      <p class="muted small">Published findings from the last 30 days, largest first.</p>
+      <div id="findings" class="stack"></div>
+    </div>
+  </section>
+</main>
+<script src="/app.js"></script>
+<script>
+(async function () {
+  var msg = ID.$("#msg");
+  var me = await ID.renderShell();
+  if (!me) return;
+  var paid = me.subscription_status === "active" || me.subscription_status === "trialing";
+
+  if (ID.param("checkout") === "success") ID.notice(msg, "Thanks for subscribing! It can take a few seconds for your plan to show as active.");
+  if (me.subscription_status === "past_due") ID.notice(msg, "Your last payment failed. Please update your card under Billing.", true);
+
+  ID.$("#checkout").addEventListener("click", async function () {
+    try { location.href = (await ID.api("/api/billing/checkout", { method: "POST" })).url; }
+    catch (err) { ID.notice(msg, err.message, true); }
+  });
+  async function openPortal() {
+    try { location.href = (await ID.api("/api/billing/portal", { method: "POST" })).url; }
+    catch (err) { ID.notice(msg, err.message, true); }
+  }
+  ID.$("#portal").addEventListener("click", openPortal);
+  if (ID.param("billing") === "portal") { openPortal(); }
+
+  if (!paid) {
+    ID.$("#subscribe").classList.remove("hidden");
+    if (ID.param("checkout") === "success") setTimeout(function () { location.replace("/dashboard.html"); }, 4000);
+    return;
+  }
+  ID.$("#paid").classList.remove("hidden");
+  ID.$("#fwd").textContent = me.forwarding_address;
+  ID.$("#copy").addEventListener("click", function () {
+    navigator.clipboard && navigator.clipboard.writeText(me.forwarding_address);
+    ID.$("#copy").textContent = "Copied";
+  });
+  ID.$("#rotate").addEventListener("click", async function () {
+    if (!confirm("Create a new forwarding address? The old one stops working immediately.")) return;
+    var r = await ID.api("/api/forwarding-address/rotate", { method: "POST" });
+    me.forwarding_address = r.address;
+    ID.$("#fwd").textContent = r.address;
+  });
+  var digestBox = ID.$("#digest-on");
+  digestBox.checked = me.digest_enabled;
+  digestBox.addEventListener("change", function () {
+    ID.api("/api/me", { method: "PATCH", body: { digest_enabled: digestBox.checked } });
+  });
+
+  // Actions arriving from digest email links: ?diff=<id>&action=dismiss|cancelled
+  var actDiff = ID.param("diff"), action = ID.param("action");
+
+  async function cancelled(d) {
+    await ID.api("/api/expectations", { body: {
+      vendor_id: d.vendor_id, fingerprint: d.fingerprint, kind: "cancelled",
+      effective_on: new Date().toISOString().slice(0, 10), note: "From finding " + d.id } });
+  }
+  async function dismiss(d, reason) {
+    await ID.api("/api/diffs/" + d.id + "/dismiss", { body: { reason: reason || null } });
+  }
+
+  async function load() {
+    var since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+    var diffs = await ID.api("/api/diffs?status=published&since=" + since);
+    var counted = diffs.filter(function (d) { return d.flag !== "renewal_upcoming"; });
+    var month = counted.reduce(function (s, d) { return s + d.monthly_impact_cents; }, 0);
+    ID.$("#t-month").textContent = ID.money(month);
+    ID.$("#t-year").textContent = ID.money(month * 12);
+    ID.$("#t-count").textContent = String(diffs.length);
+    var box = ID.$("#findings");
+    if (!diffs.length) { box.innerHTML = '<p class="muted">Nothing to report yet. Findings appear once a vendor has sent at least two invoices.</p>'; return diffs; }
+    box.innerHTML = "";
+    diffs.forEach(function (d) {
+      var el = document.createElement("div");
+      el.className = "card tight finding";
+      el.id = "diff-" + d.id;
+      var impact = d.flag === "renewal_upcoming"
+        ? "About " + ID.money(d.annual_impact_cents) + "/year (for awareness)"
+        : ID.money(d.monthly_impact_cents) + "/month · " + ID.money(d.annual_impact_cents) + "/year";
+      el.innerHTML =
+        '<div class="row"><span class="badge ' + ID.esc(d.severity) + '">' + ID.esc(ID.FLAG_LABELS[d.flag] || d.flag) + '</span>' +
+        '<span class="vendor">' + ID.esc(d.vendor || "") + '</span></div>' +
+        '<div>' + ID.esc(d.description) + '</div>' +
+        '<div class="impact">' + impact + '</div>' +
+        '<div class="row"><button class="ghost small" data-act="dismiss">Dismiss</button>' +
+        '<button class="secondary small" data-act="cancelled">I cancelled this</button></div>';
+      el.querySelector('[data-act="dismiss"]').addEventListener("click", async function () {
+        var reason = prompt("Why dismiss? (optional, e.g. 'known and approved')", "known and approved");
+        if (reason === null) return;
+        await dismiss(d, reason); load();
+      });
+      el.querySelector('[data-act="cancelled"]').addEventListener("click", async function () {
+        await cancelled(d);
+        await dismiss(d, "cancelled");
+        ID.notice(msg, "Noted. If this still shows up on invoices after the next billing cycle, we'll flag it as a ghost charge.");
+        load();
+      });
+      box.appendChild(el);
+    });
+    return diffs;
+  }
+
+  var diffs = await load();
+  if (actDiff && action) {
+    history.replaceState(null, "", "/dashboard.html");
+    var d = diffs.find(function (x) { return x.id === actDiff; });
+    if (!d) { ID.notice(msg, "That finding was already handled."); return; }
+    if (action === "dismiss") { await dismiss(d, "dismissed from email"); ID.notice(msg, "Dismissed."); }
+    if (action === "cancelled") { await cancelled(d); await dismiss(d, "cancelled"); ID.notice(msg, "Marked as cancelled. We'll flag it if it keeps being billed."); }
+    load();
+  } else if (actDiff) {
+    var target = document.getElementById("diff-" + actDiff);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+})().catch(function (err) { ID.notice(ID.$("#msg"), err.message, true); });
+</script>
+</body>
+</html>

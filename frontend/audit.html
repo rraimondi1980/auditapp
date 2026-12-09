@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free invoice audit · InvoiceDrift</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap"><a class="logo" href="/">Invoice<span>Drift</span></a></div></header>
+<main class="narrow" style="max-width:680px;">
+  <h1>Free invoice audit</h1>
+  <div id="msg" class="hidden"></div>
+
+  <section id="step-email" class="card hidden">
+    <p>Enter your email to start. We'll send the result there.</p>
+    <form id="email-form" class="inline-form">
+      <input type="email" id="email" required placeholder="you@company.com" aria-label="Email address" autocomplete="email">
+      <button type="submit">Start</button>
+    </form>
+  </section>
+
+  <section id="step-upload" class="hidden stack">
+    <p class="muted">Upload about 3 months of invoices from your vendors: PDF, PNG, JPG, CSV or Excel (XLSX). Up to <span id="max">12</span> files, 10 MB each.</p>
+    <label class="dropzone" id="drop" for="files">
+      <strong>Drop invoice files here</strong><br><span class="muted small">or click to choose files</span>
+      <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.csv,.xlsx" class="hidden">
+    </label>
+    <div class="table-wrap"><table id="file-table" class="hidden"><thead><tr><th>File</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <button id="finish" disabled>Run my audit</button>
+  </section>
+
+  <section id="step-wait" class="card hidden">
+    <h2>Reading your invoices…</h2>
+    <p class="muted">This usually takes a minute or two. You can close this page; we'll email you the result.</p>
+  </section>
+
+  <section id="step-result" class="hidden stack">
+    <div class="card stack">
+      <div id="spend"></div>
+      <p id="overpay" class="big-number"></p>
+      <p>Vendor bills tend to creep up quietly. InvoiceDrift checks every invoice so this number doesn't.</p>
+      <div id="counts" class="small muted"></div>
+      <a class="btn" id="cta" href="/signup.html">See the details: $75/month</a>
+    </div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+<script>
+(function () {
+  var token = ID.param("t");
+  var msg = ID.$("#msg");
+  var uploaded = 0, max = 12;
+
+  function show(id) {
+    ["#step-email", "#step-upload", "#step-wait", "#step-result"].forEach(function (s) {
+      ID.$(s).classList.toggle("hidden", s !== id);
+    });
+  }
+
+  ID.$("#email-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    try {
+      var r = await ID.api("/api/audit/start", { body: { email: ID.$("#email").value, industry: ID.segment() }, auth: false });
+      location.href = "/audit.html?t=" + encodeURIComponent(r.audit_token);
+    } catch (err) { ID.notice(msg, err.message, true); }
+  });
+
+  function addRows(list) {
+    var tbody = ID.$("#file-table tbody");
+    ID.$("#file-table").classList.remove("hidden");
+    list.forEach(function (u) {
+      var tr = document.createElement("tr");
+      var label = { queued: "Received", duplicate: "Already uploaded", rejected: u.detail || "Not accepted" }[u.status] || u.status;
+      tr.innerHTML = "<td>" + ID.esc(u.filename) + "</td><td>" + ID.esc(label) + "</td>";
+      tbody.appendChild(tr);
+      if (u.status === "queued") uploaded += 1;
+    });
+    ID.$("#finish").disabled = uploaded === 0;
+  }
+
+  async function upload(files) {
+    if (!files.length) return;
+    if (uploaded + files.length > max) { ID.notice(msg, "An audit takes at most " + max + " files.", true); return; }
+    var fd = new FormData();
+    Array.prototype.forEach.call(files, function (f) { fd.append("files", f); });
+    try {
+      var r = await ID.api("/api/audit/" + encodeURIComponent(token) + "/upload", { body: fd, auth: false });
+      msg.classList.add("hidden");
+      addRows(r.uploads);
+    } catch (err) { ID.notice(msg, err.message, true); }
+  }
+
+  var drop = ID.$("#drop");
+  ID.$("#files").addEventListener("change", function (e) { upload(e.target.files); e.target.value = ""; });
+  ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { upload(e.dataTransfer.files); });
+
+  ID.$("#finish").addEventListener("click", async function () {
+    try {
+      await ID.api("/api/audit/" + encodeURIComponent(token) + "/finish", { method: "POST", auth: false });
+      show("#step-wait");
+      poll();
+    } catch (err) { ID.notice(msg, err.message, true); }
+  });
+
+  function spendLines(rec, vendorCount) {
+    var vendors = vendorCount + " vendor" + (vendorCount === 1 ? "" : "s");
+    var items = Object.keys(rec).map(function (c) { return [c, rec[c]]; })
+      .sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); });
+    if (items.length === 1) {
+      var c = items[0][0], m = items[0][1];
+      return ["You're paying " + ID.moneyWhole(m, c) + "/month (" + ID.moneyWhole(m * 12, c) + "/year) across " + vendors + "."];
+    }
+    var lines = items.map(function (it) {
+      return "You're paying " + ID.moneyWhole(it[1], it[0]) + "/month (" + ID.moneyWhole(it[1] * 12, it[0]) + "/year) in " + it[0];
+    });
+    if (lines.length) lines[lines.length - 1] += ", across " + vendors + ".";
+    return lines;
+  }
+
+  function renderResult(r) {
+    show("#step-result");
+    ID.$("#spend").innerHTML = spendLines(r.recurring_monthly_cents || {}, r.vendor_count || 0)
+      .map(function (l) { return '<p class="big-number" style="margin:0 0 4px;">' + ID.esc(l) + "</p>"; }).join("");
+    var cur = Object.keys(r.recurring_monthly_cents || {})[0] || "USD";
+    var over = ID.$("#overpay");
+    if (r.overpayment_cents > 0) {
+      over.textContent = "Potential overpayment found: " + ID.moneyWhole(r.overpayment_cents, cur);
+      over.style.color = "var(--danger)";
+    } else {
+      over.textContent = "No overpayments found in these invoices";
+    }
+    var counts = r.counts || {};
+    var parts = Object.keys(counts).map(function (k) {
+      var label = ID.FLAG_LABELS[k] || k;
+      var note = (k === "seat_jump" || k === "renewal_upcoming") ? " (to review)" : "";
+      return counts[k] + " × " + label + note;
+    });
+    ID.$("#counts").textContent = parts.length ? "Findings: " + parts.join(" · ") : "";
+    ID.$("#cta").href = r.cta_url || "/signup.html";
+  }
+
+  async function poll() {
+    try {
+      var r = await ID.api("/api/audit/" + encodeURIComponent(token), { auth: false });
+      if (r.status === "done") return renderResult(r);
+      if (r.status === "failed") { ID.notice(msg, "We couldn't finish this audit. Please try again with different files.", true); return; }
+      if (r.status === "collecting") { show("#step-upload"); return; }
+      setTimeout(poll, 3000);
+    } catch (err) { ID.notice(msg, err.message, true); }
+  }
+
+  if (!token) { show("#step-email"); return; }
+  ID.api("/api/audit/" + encodeURIComponent(token), { auth: false }).then(function (r) {
+    if (r.status === "collecting") show("#step-upload");
+    else if (r.status === "done") renderResult(r);
+    else { show("#step-wait"); poll(); }
+  }).catch(function (err) { ID.notice(msg, err.message, true); });
+})();
+</script>
+</body>
+</html>

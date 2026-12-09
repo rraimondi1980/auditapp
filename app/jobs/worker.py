@@ -14,7 +14,9 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 import app.db
+from app.audit import tick_audits
 from app.diff.engine import process_invoice
+from app.jobs import cleanup
 from app.models import Customer, ParseJob, ReviewItem, Upload
 from app.models.base import utcnow
 from app.parsing.base import ParseError, get_parser
@@ -27,6 +29,7 @@ LOOP_SECONDS = 5
 MAX_ATTEMPTS = 3
 POLL_EVERY = timedelta(seconds=5)  # async Textract jobs: min gap between polls
 STALE_AFTER = timedelta(minutes=15)  # a 'running' job older than this was orphaned by a crash
+CLEANUP_EVERY_SECONDS = 3600  # delete expired audit data / old rate-limit rows hourly
 
 _stop = False
 
@@ -146,22 +149,21 @@ def run_once() -> bool:
         job = claim_job(db)
         if job is not None:
             run_job(db, job)
-        try:
-            from app.audit import tick_audits
-
-            tick_audits(db)
-        except ImportError:  # audit module arrives on Day 6
-            pass
-        return job is not None
+        finished = tick_audits(db)
+        return job is not None or finished > 0
 
 
 def main() -> None:
     signal.signal(signal.SIGTERM, _handle_stop)
     signal.signal(signal.SIGINT, _handle_stop)
     log.info("worker started")
+    last_cleanup = 0.0
     while not _stop:
         try:
             worked = run_once()
+            if time.monotonic() - last_cleanup > CLEANUP_EVERY_SECONDS:
+                cleanup.run()
+                last_cleanup = time.monotonic()
         except Exception:
             log.exception("worker loop error")
             worked = False

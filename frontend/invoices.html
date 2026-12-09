@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoices · InvoiceDrift</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="wrap stack">
+  <h1>Invoices</h1>
+  <div id="msg" class="hidden"></div>
+
+  <div class="card">
+    <h2>Upload</h2>
+    <form id="upload" class="stack">
+      <label class="dropzone" id="drop" for="files"><strong>Drop invoice files here</strong><br>
+        <span class="muted small">PDF, PNG, JPG, CSV or XLSX · up to 10 files, 10 MB each</span>
+        <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.csv,.xlsx" class="hidden"></label>
+      <div class="field" style="max-width:360px;">
+        <label for="hint">Vendor <span class="muted small">(optional, helps spreadsheets without a vendor column)</span></label>
+        <input id="hint" placeholder="e.g. Microsoft 365, Adobe, Zoom">
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Recent files</h2>
+    <div class="table-wrap"><table><thead><tr><th>File</th><th>From</th><th>Received</th><th>Status</th></tr></thead><tbody id="uploads"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Parsed invoices</h2>
+    <div class="table-wrap"><table><thead><tr><th>Vendor</th><th>Date</th><th>Number</th><th class="num">Total</th><th>Status</th><th></th></tr></thead><tbody id="invoices"></tbody></table></div>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+(async function () {
+  var msg = ID.$("#msg");
+  if (!(await ID.renderShell({ requirePaid: true }))) return;
+
+  var STATUS = { queued: "Waiting", running: "Reading", done: "Read", failed: "Couldn't read", stored: "Stored for review" };
+  var INV_STATUS = { published: "Checked", needs_review: "Being reviewed", parsed: "Processing", rejected: "Rejected" };
+
+  async function upload(files) {
+    if (!files.length) return;
+    var fd = new FormData();
+    Array.prototype.forEach.call(files, function (f) { fd.append("files", f); });
+    if (ID.$("#hint").value.trim()) fd.append("vendor_hint", ID.$("#hint").value.trim());
+    try {
+      var r = await ID.api("/api/invoices/upload", { body: fd });
+      var bad = r.uploads.filter(function (u) { return u.status === "rejected"; });
+      var dup = r.uploads.filter(function (u) { return u.status === "duplicate"; });
+      ID.notice(msg, (r.uploads.length - bad.length - dup.length) + " file(s) received." +
+        (dup.length ? " " + dup.length + " already uploaded before." : "") +
+        (bad.length ? " Not accepted: " + bad.map(function (u) { return u.filename + " (" + u.detail + ")"; }).join(", ") : ""), bad.length > 0);
+      loadUploads();
+    } catch (err) { ID.notice(msg, err.message, true); }
+  }
+  var drop = ID.$("#drop");
+  ID.$("#files").addEventListener("change", function (e) { upload(e.target.files); e.target.value = ""; });
+  ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { upload(e.dataTransfer.files); });
+
+  async function loadUploads() {
+    var ups = await ID.api("/api/uploads");
+    ID.$("#uploads").innerHTML = ups.length ? ups.map(function (u) {
+      return "<tr><td>" + ID.esc(u.filename) + "</td><td>" + ID.esc(u.source) + "</td><td>" +
+        ID.esc((u.created_at || "").slice(0, 16).replace("T", " ")) + "</td><td>" +
+        ID.esc(STATUS[u.status] || u.status) + (u.error ? ' <span class="muted small">' + ID.esc(u.error) + "</span>" : "") + "</td></tr>";
+    }).join("") : '<tr><td colspan="4" class="muted">No files yet.</td></tr>';
+    if (ups.some(function (u) { return u.status === "queued" || u.status === "running"; })) {
+      setTimeout(function () { loadUploads(); loadInvoices(); }, 5000);
+    }
+  }
+
+  async function showLines(inv, tr) {
+    var next = tr.nextElementSibling;
+    if (next && next.classList.contains("lines")) { next.remove(); return; }
+    var full = await ID.api("/api/invoices/" + inv.id);
+    var row = document.createElement("tr");
+    row.className = "lines";
+    row.innerHTML = '<td colspan="6"><table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Total</th><th>Billing</th></tr></thead><tbody>' +
+      full.lines.map(function (l) {
+        return "<tr><td>" + ID.esc(l.description) + "</td><td class='num'>" + ID.esc(l.quantity) + "</td><td class='num'>" +
+          ID.money(l.unit_price_cents, full.currency) + "</td><td class='num'>" + ID.money(l.total_cents, full.currency) + "</td><td>" + ID.esc(l.billing_interval) + "</td></tr>";
+      }).join("") + "</tbody></table></td>";
+    tr.after(row);
+  }
+
+  async function loadInvoices() {
+    var invs = await ID.api("/api/invoices");
+    var tbody = ID.$("#invoices");
+    tbody.innerHTML = invs.length ? "" : '<tr><td colspan="6" class="muted">No invoices yet.</td></tr>';
+    invs.forEach(function (inv) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + ID.esc(inv.vendor || "Unknown") + "</td><td>" + ID.esc(inv.invoice_date || "") + "</td><td>" +
+        ID.esc(inv.invoice_number || "") + "</td><td class='num'>" + ID.money(inv.total_cents, inv.currency) + "</td><td>" +
+        ID.esc(INV_STATUS[inv.status] || inv.status) + "</td><td><button class='ghost small'>Lines</button></td>";
+      tr.querySelector("button").addEventListener("click", function () { showLines(inv, tr); });
+      tbody.appendChild(tr);
+    });
+  }
+  await Promise.all([loadUploads(), loadInvoices()]);
+})().catch(function (err) { ID.notice(ID.$("#msg"), err.message, true); });
+</script>
+</body>
+</html>

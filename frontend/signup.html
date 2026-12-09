@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · InvoiceDrift</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap"><a class="logo" href="/">Invoice<span>Drift</span></a></div></header>
+<main class="narrow">
+  <div class="card">
+    <h1 style="font-size:1.6rem;">Sign in or create an account</h1>
+    <p class="muted">We'll email you a sign-in link. No password needed.</p>
+    <div id="msg" class="hidden"></div>
+    <form id="form">
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" required autocomplete="email" placeholder="you@company.com">
+      </div>
+      <div class="field">
+        <label for="industry">What best describes you? <span class="muted small">(optional)</span></label>
+        <select id="industry">
+          <option value="">Choose…</option>
+          <option value="msp">IT / managed services</option>
+          <option value="dental">Dental or medical practice</option>
+          <option value="legal">Law firm</option>
+          <option value="property">Property management</option>
+          <option value="agency">Agency</option>
+          <option value="small_business">Other small business</option>
+          <option value="home">Household</option>
+          <option value="other">Something else</option>
+        </select>
+      </div>
+      <button type="submit">Email me a sign-in link</button>
+    </form>
+    <p class="small muted" style="margin-top:16px;">$75 USD/month, flat. You can look around before subscribing.</p>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+(function () {
+  var email = ID.param("email");
+  if (email) ID.$("#email").value = email;
+  var seg = ID.segment();
+  if (seg) {
+    var sel = ID.$("#industry");
+    if (!Array.prototype.some.call(sel.options, function (o) { return o.value === seg; })) {
+      var opt = document.createElement("option"); opt.value = seg; opt.textContent = seg; sel.appendChild(opt);
+    }
+    sel.value = seg;
+  }
+  try { if (ID.param("next")) sessionStorage.setItem("invoicedrift.next", ID.param("next")); } catch (e) {}
+
+  ID.$("#form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var btn = e.target.querySelector("button");
+    btn.disabled = true;
+    try {
+      await ID.api("/api/auth/magic-link", {
+        body: { email: ID.$("#email").value, industry: ID.$("#industry").value || null }, auth: false
+      });
+      e.target.classList.add("hidden");
+      ID.notice(ID.$("#msg"), "Check your inbox: we sent a sign-in link to " + ID.$("#email").value + ". It works once and expires in 15 minutes.");
+    } catch (err) {
+      ID.notice(ID.$("#msg"), err.message, true);
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
