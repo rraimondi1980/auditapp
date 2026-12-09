@@ -1,6 +1,192 @@
 # InvoiceDrift
 
-Catches ghost billing and invoice drift: seats billed after people leave, quiet price increases,
-duplicate charges, surprise new items and renewals. Forward vendor invoices, get a weekly digest.
+InvoiceDrift catches ghost billing and invoice drift for anyone billed per seat, per device or per
+license. That includes small businesses, practices, firms, agencies, property managers, IT
+providers and households.
 
-Full setup instructions are added on Day 7.
+Customers forward vendor invoices (or upload PDFs, images, CSV and XLSX). Every invoice is parsed
+into line items and compared with last month. A weekly digest then reports what changed and what
+it costs:
+
+- **Ghost charges**: billed after cancelling, or more seats than you use.
+- **Seat-count jumps.**
+- **Price increases.**
+- **Duplicate charges.**
+- **New items.**
+- **Upcoming renewals.**
+
+One plan: **$75 USD/month**, flat.
+
+- Stack: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, AWS Textract, Stripe, Postmark,
+  and a plain HTML/JS frontend served by FastAPI. It deploys to Render from `render.yaml`.
+- Choices the build prompt left open are recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
+- Daily progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
+
+## Local setup
+
+You need Python 3.12 and PostgreSQL 14+ (16 in CI).
+
+```bash
+git clone <repo> invoicedrift && cd invoicedrift
+python3.12 -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+createdb invoicedrift                # or: psql -c "create database invoicedrift"
+cp .env.example .env                 # then edit DATABASE_URL (add user:password if needed)
+alembic upgrade head
+
+uvicorn app.main:app --reload        # web + API on http://localhost:8000 (API docs at /api/docs)
+python -m app.jobs.worker            # second terminal: parses uploads, runs the diff engine
+```
+
+Local development works without AWS, Stripe or Postmark keys:
+
+- **No AWS keys**: files are stored under `./var/storage`. Spreadsheets (CSV/XLSX) parse fully
+  offline. PDFs and images need Textract, so set the AWS variables to test those.
+- **No `POSTMARK_SERVER_TOKEN`**: emails (including sign-in links) are printed to the web
+  process log instead of being sent. Copy the magic link from there to sign in.
+- **No Stripe keys**: everything works except Checkout and Portal. To mark yourself as paid
+  locally:
+  `psql invoicedrift -c "update customers set subscription_status='active' where email='you@example.com'"`
+
+Jobs you can run by hand:
+
+```bash
+python -m app.jobs.digest    # weekly digest (Render cron: Mondays 14:00 UTC)
+python -m app.jobs.nudge     # monthly "did you forward your invoices?" (Render cron: 3rd, 16:00 UTC)
+python -m app.jobs.cleanup   # delete unconverted free-audit data after 30 days (worker runs it hourly)
+```
+
+### Tests and lint
+
+```bash
+ruff check .
+pytest -q
+```
+
+- The tests use Postgres when `DATABASE_URL` (or `TEST_DATABASE_URL`) points at a reachable
+  Postgres database. That is how CI runs them.
+- Otherwise the tests fall back to an in-memory SQLite database, so they run anywhere.
+- Every test starts with empty tables. **Do not point the tests at a database whose data you
+  want to keep.**
+
+### Migrations
+
+- Create: `alembic revision --autogenerate -m "message"`, then **read the generated file** before
+  committing.
+- Apply: `alembic upgrade head`. Render runs this as the `preDeployCommand`.
+- Roll back one step: `alembic downgrade -1`.
+- Never edit a migration that has been applied anywhere. Add a new one instead.
+
+## External setup checklist
+
+1. **Stripe**
+   1. Create the Product **"InvoiceDrift"** with one recurring **monthly Price of $75.00 USD**.
+      Put its id in `STRIPE_PRICE_ID`.
+   2. Add a webhook endpoint at `https://<your-host>/api/stripe/webhook` with these four events:
+      `checkout.session.completed`, `customer.subscription.updated`,
+      `customer.subscription.deleted`, `invoice.payment_failed`. Put its signing secret in
+      `STRIPE_WEBHOOK_SECRET`.
+   3. Turn on the Customer Portal (Settings → Billing → Customer portal). Allow card updates and
+      cancellation.
+   4. Start in test mode. When you go live, swap `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` and
+      `STRIPE_WEBHOOK_SECRET` for their live-mode values.
+2. **Postmark**
+   1. Verify the sender domain (`invoicedrift.com`: DKIM + Return-Path) and set
+      `POSTMARK_FROM_EMAIL`.
+   2. Create an **inbound stream**. Set the MX record for `inbound.invoicedrift.com` to
+      `inbound.postmarkapp.com` (priority 10).
+   3. Set the inbound webhook URL to
+      `https://postmark:<POSTMARK_INBOUND_PASSWORD>@<render-host>/api/inbound/postmark`.
+   4. Put the outbound server token in `POSTMARK_SERVER_TOKEN`.
+   5. Test it: forward an invoice PDF to the address shown on your dashboard. It should appear on
+      the Invoices page within a few minutes.
+3. **AWS**
+   1. Create an S3 bucket (for example `invoicedrift-uploads`) in `AWS_REGION`. Block all public
+      access. Raw files go under `raw/`.
+   2. Create an IAM user limited to that bucket plus Textract:
+
+      ```json
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {"Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
+           "Resource": "arn:aws:s3:::invoicedrift-uploads/*"},
+          {"Effect": "Allow", "Action": ["textract:AnalyzeExpense",
+            "textract:StartExpenseAnalysis", "textract:GetExpenseAnalysis"], "Resource": "*"}
+        ]
+      }
+      ```
+
+   3. Textract's async API reads multi-page PDFs straight from the bucket. Keep the bucket in the
+      same region as `AWS_REGION`.
+4. **Render**
+   1. Push this repo to GitHub, then in Render choose **New → Blueprint** and pick the repo. That
+      creates `invoicedrift-db`, `invoicedrift-web`, `invoicedrift-worker` and both cron jobs from
+      `render.yaml`.
+   2. In the **`invoicedrift-secrets`** environment group, add every variable from the table
+      below. `DATABASE_URL` comes from the database, and `JWT_SECRET` and `ENV=production` are
+      already set by the blueprint.
+   3. Turn on **Auto-Deploy: After CI Checks Pass** for the web and worker services.
+   4. If Render rejects the YAML anchor (`&envs`), repeat the `envVars` list on each service.
+   5. Add the custom domain to `invoicedrift-web`, then set `APP_BASE_URL` to it.
+
+## Environment variables
+
+| Variable | Required | Example / default | What it does |
+| --- | --- | --- | --- |
+| `ENV` | yes | `development` / `production` | `production` hides `/api/docs`, requires real secrets, forces S3 + Postmark. |
+| `APP_BASE_URL` | yes | `http://localhost:8000` | Public URL used in emails (sign-in links, digest links, Stripe return URLs). |
+| `DATABASE_URL` | yes | `postgresql+psycopg://localhost/invoicedrift` | Postgres connection. `postgres://` URLs from Render are rewritten to psycopg 3 automatically. |
+| `JWT_SECRET` | yes | `change-me` | Signs session JWTs (HS256, 30 days), unsubscribe links and IP hashes. Must not be `change-me` in production. |
+| `AWS_ACCESS_KEY_ID` | prod | | IAM user for S3 + Textract. Without it (and outside production), files are stored locally. |
+| `AWS_SECRET_ACCESS_KEY` | prod | | Secret for the IAM user above. |
+| `AWS_REGION` | prod | `us-east-1` | Region of the bucket and Textract. |
+| `S3_BUCKET` | prod | `invoicedrift-uploads` | Bucket for raw files (`raw/` prefix), also read by Textract. |
+| `PARSER_BACKEND` | no | `textract` | `textract` (default), `mindee` (stub) or `veryfi` (not implemented). |
+| `MINDEE_API_KEY` | no | | Only for the Mindee parser, once implemented. |
+| `STRIPE_SECRET_KEY` | prod | `sk_test_...` | Stripe API key for Checkout and the Customer Portal. |
+| `STRIPE_PRICE_ID` | prod | `price_...` | The single $75.00 USD monthly price. |
+| `STRIPE_WEBHOOK_SECRET` | prod | `whsec_...` | Verifies `/api/stripe/webhook` signatures. |
+| `POSTMARK_SERVER_TOKEN` | prod | | Outbound email. Without it (outside production), emails are logged instead. |
+| `POSTMARK_FROM_EMAIL` | yes | `digest@invoicedrift.com` | Sender address (must be on a verified Postmark domain). |
+| `POSTMARK_INBOUND_USER` | yes | `postmark` | HTTP Basic user that Postmark sends to the inbound webhook. |
+| `POSTMARK_INBOUND_PASSWORD` | yes | `change-me` | HTTP Basic password for the inbound webhook. Must not be `change-me` in production. |
+| `INBOUND_DOMAIN` | yes | `inbound.invoicedrift.com` | Domain of forwarding addresses: `invoices+<token>@<INBOUND_DOMAIN>`. |
+| `ADMIN_EMAILS` | no | `you@example.com` | Comma-separated. These accounts get `is_admin` (review queue) when they sign in. |
+| `SENTRY_DSN` | no | | Error reporting, used if `sentry-sdk` is installed. Errors always go to the logs. |
+
+## How it fits together
+
+```
+email (Postmark inbound) ─┐
+portal upload ────────────┼─> uploads + parse_jobs ─> worker: Textract / spreadsheet parser
+free audit upload ────────┘                               │
+                                                          v
+              invoices + line_items ─> vendor resolution ─> confidence gate
+                                                          │ (low confidence -> review queue)
+                                                          v
+              diff engine (6 rules vs baselines) ─> diffs ─> weekly digest / dashboard
+```
+
+- `app/diff/` holds the engine: pure rules in `rules.py`, with thresholds in `config.py`.
+- `app/parsing/` holds the swappable parsers. To add Mindee or Veryfi, add one `InvoiceParser`
+  subclass and register it in `get_parser()`.
+- `app/routers/` holds the JSON API.
+- `frontend/` holds the static pages.
+- `frontend/for/msp.html` is the first segment landing page. It is the same product with
+  different copy. `?seg=<segment>` on any page is stored as the customer's `industry`, which is
+  used for marketing only.
+
+## Launch checklist (Day 7)
+
+- [ ] Deploy the blueprint and confirm `/healthz` is green and CI passes on `main`.
+- [ ] Run an end-to-end test with 3 months of real invoices: forward PDFs, check the line items,
+      approve anything in the review queue, then run `python -m app.jobs.digest` once by hand.
+- [ ] Check DNS and Postmark inbound: the MX record resolves, and a forwarded email arrives.
+- [ ] Run the free audit from the landing page in a private window. Confirm the result email
+      arrives.
+- [ ] Do a Stripe test-mode run (checkout, portal card change, cancel), then switch Stripe to
+      live mode.
+- [ ] Start outreach, beginning with the `/for/msp.html` page and the free audit link.

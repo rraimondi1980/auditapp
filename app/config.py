@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -42,6 +42,18 @@ class Settings(BaseSettings):
         if v.startswith("postgresql://"):
             v = "postgresql+psycopg://" + v[len("postgresql://") :]
         return v
+
+    @model_validator(mode="after")
+    def _no_placeholder_secrets_in_production(self) -> "Settings":
+        if self.ENV == "production":
+            weak = [
+                name
+                for name in ("JWT_SECRET", "POSTMARK_INBOUND_PASSWORD")
+                if getattr(self, name) in ("", "change-me")
+            ]
+            if weak:
+                raise ValueError(f"Set real values for {', '.join(weak)} in production")
+        return self
 
     @property
     def admin_emails(self) -> set[str]:

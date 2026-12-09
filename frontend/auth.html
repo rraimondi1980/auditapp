@@ -26,7 +26,9 @@
     ID.setToken(r.access_token);
     var next = null;
     try { next = sessionStorage.getItem("invoicedrift.next"); sessionStorage.removeItem("invoicedrift.next"); } catch (e) {}
-    location.replace(next && next.charAt(0) === "/" && next.charAt(1) !== "/" ? next : "/dashboard.html");
+    // Same-site paths only: "/x" yes; "//host", "/\host" and absolute URLs no.
+    var safe = next && /^\/[A-Za-z0-9._-]/.test(next) ? next : "/dashboard.html";
+    location.replace(safe);
   } catch (err) {
     ID.$("#title").textContent = "That link didn't work";
     ID.$("#msg").innerHTML = ID.esc(err.message) + '. <a href="/signup.html">Get a new link</a>.';

@@ -42,3 +42,4 @@ envVarGroups:
   - name: invoicedrift-secrets
     envVars:
       - {key: JWT_SECRET, generateValue: true}
+      - {key: ENV, value: production}

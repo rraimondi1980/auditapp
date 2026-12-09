@@ -231,3 +231,12 @@ Choices made where the build prompt was silent or ambiguous. Newest at the botto
 - **Vertical neutrality is tested**: `tests/test_audit.py` scans `app/` and `frontend/` for "msp"
   copy (outside `frontend/for/msp.html`, the `?seg=msp` passthrough and the segment option value)
   and for the word "SaaS".
+
+## Hardening (Day 7)
+
+- **Production refuses placeholder secrets**: with `ENV=production`, settings fail to load if
+  `JWT_SECRET` or `POSTMARK_INBOUND_PASSWORD` is empty or `change-me`. `render.yaml` sets
+  `ENV=production` in the secrets group.
+- **Post-sign-in redirect** accepts only same-site paths that start with `/` followed by a
+  letter, digit, `.`, `_` or `-`. This rejects `//host` and `/\host`, which would otherwise be an
+  open redirect.

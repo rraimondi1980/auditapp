@@ -6,3 +6,4 @@
 - Day 4 (2026-12-09): digest builder + HTML/text templates, Postmark sender, weekly digest and monthly nudge jobs, /api/digests (+ preview), /api/diffs (+ dismiss), unsubscribe link. 65 tests green.
 - Day 5 (2026-12-09): Stripe Checkout, Customer Portal, webhook with signature check + idempotency (4 events), payment-failed email, 402 paywall, audit-lead conversion on checkout. 70 tests green.
 - Day 6 (2026-12-09): free audit funnel (+ recurring monthly spend), audit result email, cleanup, admin review API, all frontend pages incl. for/msp.html and admin review. Smoke-tested every page on a live uvicorn. 83 tests green.
+- Day 7 (2026-12-09): hardening (production secret checks, safe sign-in redirect), README with local setup, external checklist and every env var. 86 tests green. Not done here (needs the owner's accounts): Render deploy, real-invoice end-to-end run, DNS/Postmark inbound check, Stripe live switch, migration run against real Postgres.
