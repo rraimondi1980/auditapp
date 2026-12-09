@@ -1,0 +1,9 @@
+{% extends "_layout.html.j2" %}
+{% set title = "Did you forward your invoices this month?" %}
+{% block body %}
+<p style="margin:0 0 12px;font-size:18px;font-weight:700;">Did you forward your invoices this month?</p>
+<p style="margin:0 0 16px;">We haven't received an invoice from you in the last 30 days. Forward your vendor invoice emails to your InvoiceDrift address and we'll check every line:</p>
+<p style="margin:0 0 20px;padding:12px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:6px;font-family:Consolas,Menlo,monospace;font-size:14px;word-break:break-all;">{{ address }}</p>
+<p style="margin:0 0 20px;">Or upload PDFs and spreadsheets in the portal:</p>
+<p style="margin:0;"><a href="{{ upload_url }}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;">Upload invoices</a></p>
+{% endblock %}

@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     Date,
     DateTime,
     ForeignKey,
@@ -12,6 +13,7 @@ from sqlalchemy import (
     Numeric,
     Text,
     UniqueConstraint,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -117,6 +119,8 @@ class LineItem(IdMixin, Base):
     parser_confidence: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
     period_start: Mapped[date | None] = mapped_column(Date)
     period_end: Mapped[date | None] = mapped_column(Date)
-    math_ok: Mapped[bool] = mapped_column(nullable=False, server_default="true")
+    math_ok: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=true()
+    )
 
     invoice: Mapped[Invoice] = relationship(back_populates="lines")

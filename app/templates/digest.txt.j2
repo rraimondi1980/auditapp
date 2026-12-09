@@ -1,0 +1,17 @@
+{% autoescape false %}{% if content.count == 0 -%}
+All clear this week. We checked the invoices that arrived this week and found nothing worth your attention.
+{%- else -%}
+InvoiceDrift found {{ fmt(content.total_monthly_cents) }}/month ({{ fmt(content.total_annual_cents) }}/year) in changes this week.
+{% for heading, items in content.sections %}
+== {{ heading }} ==
+{% for it in items -%}
+- {{ it.vendor }}: {{ it.description }}{% if it.old or it.new %} ({% if it.old %}{{ it.old }} -> {% endif %}{{ it.new }}){% endif %}
+  {% if it.flag == "renewal_upcoming" %}About {{ fmt(it.annual_impact_cents) }}/year (for awareness){% else %}{{ fmt(it.monthly_impact_cents) }}/month, {{ fmt(it.annual_impact_cents) }}/year{% endif %}
+  {{ it.link }}
+{% endfor %}{% endfor %}
+{%- endif %}
+
+Dashboard: {{ dashboard_url }}
+{{ invoices_this_week }} invoice{{ "" if invoices_this_week == 1 else "s" }} processed this week, {{ waiting_review }} waiting on review.
+Unsubscribe: {{ unsubscribe_url }}
+{% endautoescape %}

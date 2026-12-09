@@ -1,0 +1,31 @@
+{% extends "_layout.html.j2" %}
+{% set title = "Your weekly InvoiceDrift digest" %}
+{% block body %}
+{% if content.count == 0 %}
+<p style="margin:0 0 12px;font-size:18px;font-weight:700;">All clear this week.</p>
+<p style="margin:0 0 16px;">We checked the invoices that arrived this week and found nothing that changed in a way worth your attention.</p>
+{% else %}
+<p style="margin:0 0 20px;font-size:18px;font-weight:700;line-height:1.35;">InvoiceDrift found {{ fmt(content.total_monthly_cents) }}/month ({{ fmt(content.total_annual_cents) }}/year) in changes this week.</p>
+{% for heading, items in content.sections %}
+<h2 style="margin:24px 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:#0f5132;">{{ heading }}</h2>
+{% for it in items %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border:1px solid #e5e7eb;border-radius:6px;">
+<tr><td style="padding:12px 14px;">
+<div style="font-size:13px;color:#6b7280;margin-bottom:2px;">{{ it.vendor }}</div>
+<div style="font-weight:600;margin-bottom:6px;">{{ it.description }}</div>
+{% if it.old or it.new %}<div style="font-size:14px;margin-bottom:6px;">{% if it.old %}{{ it.old }} &rarr; {% endif %}{{ it.new }}</div>{% endif %}
+<div style="font-size:14px;margin-bottom:10px;">{% if it.flag == "renewal_upcoming" %}About <strong>{{ fmt(it.annual_impact_cents) }}/year</strong> (for awareness){% else %}<strong>{{ fmt(it.monthly_impact_cents) }}/month</strong> &middot; {{ fmt(it.annual_impact_cents) }}/year{% endif %}</div>
+<a href="{{ it.link }}" style="font-size:13px;color:#0f766e;margin-right:14px;">View item</a>
+<a href="{{ it.link }}&amp;action=dismiss" style="font-size:13px;color:#0f766e;margin-right:14px;">Dismiss</a>
+<a href="{{ it.link }}&amp;action=cancelled" style="font-size:13px;color:#0f766e;">I cancelled this</a>
+</td></tr>
+</table>
+{% endfor %}
+{% endfor %}
+{% endif %}
+<p style="margin:24px 0 0;"><a href="{{ dashboard_url }}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;">Open your dashboard</a></p>
+{% endblock %}
+{% block footer %}
+{{ invoices_this_week }} invoice{{ "" if invoices_this_week == 1 else "s" }} processed this week &middot; {{ waiting_review }} waiting on review.<br>
+<a href="{{ unsubscribe_url }}" style="color:#6b7280;">Unsubscribe from the weekly digest</a>
+{% endblock %}

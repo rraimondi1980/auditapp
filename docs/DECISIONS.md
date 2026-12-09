@@ -133,3 +133,25 @@ Choices made where the build prompt was silent or ambiguous. Newest at the botto
   items get the 35-day grace from the prompt.
 - **Renewal findings** are per line. Renewal dates come from the line, then the invoice, then the
   period end of yearly lines.
+
+## Digest and email (Day 4)
+
+- **Without `POSTMARK_SERVER_TOKEN`** (and outside production), emails are logged and kept in an
+  in-memory outbox instead of being sent. Production refuses to start sending without a token.
+- **Digest period** = the 7 days before the run. "Invoices processed this week" counts invoices
+  created in that window. "Waiting on review" counts the customer's open review items.
+- **Skipped digests are stored** (status `skipped`) for history, but `GET /api/digests` hides them.
+- **Idempotency**: a `digest:<customer>:<ISO week>` email event stops the cron from sending twice
+  in one week. Nudges use `nudge:<customer>:<YYYY-MM>`.
+- **Digest recipients**: customers with `digest_enabled` and status `active`, `trialing` or
+  `past_due`. **Nudge recipients**: `active` or `trialing` only, as the prompt says ("active
+  subscribers").
+- **Finding links** go to `dashboard.html?diff=<id>` plus `&action=dismiss` or
+  `&action=cancelled`. The dashboard performs the action after sign-in. A query string is used
+  rather than a `#fragment` because anything after `#` would hide the action.
+- **Unsubscribe**: a signed one-click link (`/api/unsubscribe?c=<id>&t=<hmac>`) turns
+  `digest_enabled` off. Customers can turn it back on with `PATCH /api/me`.
+- **Customers never see review-queue findings**: `GET /api/diffs` only accepts `published`,
+  `dismissed` or `all` (meaning both).
+- **Boolean columns** use `sa.true()`/`sa.false()` server defaults and Python-side defaults, so the
+  SQLite test database stores real booleans. Postgres behaviour is unchanged.
