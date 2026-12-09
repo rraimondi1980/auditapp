@@ -1,0 +1,44 @@
+databases:
+  - name: invoicedrift-db
+    plan: basic-256mb
+    databaseName: invoicedrift
+
+services:
+  - type: web
+    name: invoicedrift-web
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: alembic upgrade head
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars: &envs
+      - key: DATABASE_URL
+        fromDatabase: {name: invoicedrift-db, property: connectionString}
+      - fromGroup: invoicedrift-secrets
+  - type: worker
+    name: invoicedrift-worker
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.worker
+    envVars: *envs
+  - type: cron
+    name: invoicedrift-weekly-digest
+    runtime: python
+    schedule: "0 14 * * 1"  # Monday 14:00 UTC = 8:00 AM Regina
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.digest
+    envVars: *envs
+  - type: cron
+    name: invoicedrift-monthly-nudge
+    runtime: python
+    schedule: "0 16 3 * *"  # 3rd of the month, 16:00 UTC
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.jobs.nudge
+    envVars: *envs
+
+envVarGroups:
+  - name: invoicedrift-secrets
+    envVars:
+      - {key: JWT_SECRET, generateValue: true}

@@ -1,0 +1,60 @@
+from functools import lru_cache
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    ENV: str = "development"
+    APP_BASE_URL: str = "http://localhost:8000"
+    DATABASE_URL: str = "postgresql+psycopg://localhost/invoicedrift"
+    JWT_SECRET: str = "change-me"
+
+    AWS_ACCESS_KEY_ID: str = ""
+    AWS_SECRET_ACCESS_KEY: str = ""
+    AWS_REGION: str = "us-east-1"
+    S3_BUCKET: str = "invoicedrift-uploads"
+
+    PARSER_BACKEND: str = "textract"
+    MINDEE_API_KEY: str = ""
+
+    STRIPE_SECRET_KEY: str = ""
+    STRIPE_PRICE_ID: str = ""
+    STRIPE_WEBHOOK_SECRET: str = ""
+
+    POSTMARK_SERVER_TOKEN: str = ""
+    POSTMARK_FROM_EMAIL: str = "digest@invoicedrift.com"
+    POSTMARK_INBOUND_USER: str = "postmark"
+    POSTMARK_INBOUND_PASSWORD: str = "change-me"
+    INBOUND_DOMAIN: str = "inbound.invoicedrift.com"
+
+    ADMIN_EMAILS: str = ""
+    SENTRY_DSN: str = ""
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _use_psycopg3(cls, v: str) -> str:
+        # Render hands out postgres:// or postgresql:// URLs; SQLAlchemy needs the psycopg 3 driver.
+        if v.startswith("postgres://"):
+            v = "postgresql://" + v[len("postgres://") :]
+        if v.startswith("postgresql://"):
+            v = "postgresql+psycopg://" + v[len("postgresql://") :]
+        return v
+
+    @property
+    def admin_emails(self) -> set[str]:
+        return {e.strip().lower() for e in self.ADMIN_EMAILS.split(",") if e.strip()}
+
+    @property
+    def is_production(self) -> bool:
+        return self.ENV == "production"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()
