@@ -4,20 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digests · InvoiceDrift</title>
-<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css?v=2">
 </head>
 <body>
-<main class="wrap stack">
-  <div class="row"><h1 style="margin:0;">Weekly digests</h1><span class="spacer"></span>
-    <button class="secondary small" id="preview">Preview this week's digest</button></div>
-  <div id="msg" class="hidden"></div>
-  <div class="card table-wrap">
-    <table><thead><tr><th>Week</th><th>Subject</th><th class="num">Findings</th><th class="num">Per month</th><th>Status</th><th></th></tr></thead>
-      <tbody id="rows"></tbody></table>
+<a class="skip-link" href="#main">Skip to content</a>
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <h1 class="page-head__title">Weekly digests</h1>
+      <div class="page-head__actions"><button class="btn--secondary btn--sm" id="preview">Preview this week's digest</button></div>
+    </div>
+    <div id="msg" class="hidden"></div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="table"><thead><tr><th>Week</th><th>Subject</th><th class="num">Findings</th><th class="num">Per month</th><th>Status</th><th></th></tr></thead>
+          <tbody id="rows"></tbody></table>
+      </div>
+    </div>
+    <iframe class="digest hidden" id="frame" sandbox title="Digest preview"></iframe>
   </div>
-  <iframe class="digest hidden" id="frame" sandbox title="Digest preview"></iframe>
 </main>
-<script src="/app.js"></script>
+<script src="/app.js?v=2"></script>
 <script>
 (async function () {
   if (!(await ID.renderShell({ requirePaid: true }))) return;
@@ -32,12 +43,12 @@
 
   var list = await ID.api("/api/digests");
   var tbody = ID.$("#rows");
-  tbody.innerHTML = list.length ? "" : '<tr><td colspan="6" class="muted">No digests sent yet. They go out on Mondays.</td></tr>';
+  tbody.innerHTML = list.length ? "" : '<tr><td colspan="6"><div class="empty">No digests sent yet. They go out on Mondays.</div></td></tr>';
   list.forEach(function (d) {
     var tr = document.createElement("tr");
-    tr.innerHTML = "<td>" + ID.esc(d.period_start) + " – " + ID.esc(d.period_end) + "</td><td>" + ID.esc(d.subject) +
+    tr.innerHTML = "<td class='mono'>" + ID.esc(d.period_start) + " – " + ID.esc(d.period_end) + "</td><td>" + ID.esc(d.subject) +
       "</td><td class='num'>" + d.diff_count + "</td><td class='num'>" + ID.money(d.total_monthly_impact_cents) +
-      "</td><td>" + ID.esc(d.status) + "</td><td><button class='ghost small'>View</button></td>";
+      '</td><td><span class="badge badge--' + ID.esc(d.status) + '">' + ID.esc(d.status) + "</span></td><td><button class='btn--secondary btn--sm'>View</button></td>";
     tr.querySelector("button").addEventListener("click", async function () {
       show((await ID.api("/api/digests/" + d.id)).html);
     });

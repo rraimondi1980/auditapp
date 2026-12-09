@@ -4,49 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free invoice audit · InvoiceDrift</title>
-<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css?v=2">
 </head>
 <body>
-<header class="topbar"><div class="wrap"><a class="logo" href="/">Invoice<span>Drift</span></a></div></header>
-<main class="narrow" style="max-width:680px;">
-  <h1>Free invoice audit</h1>
-  <div id="msg" class="hidden"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/">
+      <svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect width="30" height="30" rx="7" fill="#0E1A2B"/><path d="M8.5 10h13M8.5 15h9.5M8.5 20h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="20.5" cy="20" r="2.4" fill="#FF6B5E"/></svg>
+      <span class="brand__name">InvoiceDrift</span>
+    </a>
+  </div>
+</header>
+<main id="main" class="page">
+  <div class="container container--narrow">
+    <div class="page-head"><h1 class="page-head__title">Free invoice audit</h1></div>
+    <div id="msg" class="hidden"></div>
 
-  <section id="step-email" class="card hidden">
-    <p>Enter your email to start. We'll send the result there.</p>
-    <form id="email-form" class="inline-form">
-      <input type="email" id="email" required placeholder="you@company.com" aria-label="Email address" autocomplete="email">
-      <button type="submit">Start</button>
-    </form>
-  </section>
+    <section id="step-email" class="card hidden">
+      <form id="email-form" class="form-stack">
+        <p>Enter your email to start. We'll send the result there.</p>
+        <div class="form-row">
+          <div class="field">
+            <input type="email" id="email" required placeholder="you@company.com" aria-label="Email address" autocomplete="email">
+          </div>
+          <button type="submit">Start</button>
+        </div>
+      </form>
+    </section>
 
-  <section id="step-upload" class="hidden stack">
-    <p class="muted">Upload about 3 months of invoices from your vendors: PDF, PNG, JPG, CSV or Excel (XLSX). Up to <span id="max">12</span> files, 10 MB each.</p>
-    <label class="dropzone" id="drop" for="files">
-      <strong>Drop invoice files here</strong><br><span class="muted small">or click to choose files</span>
-      <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.csv,.xlsx" class="hidden">
-    </label>
-    <div class="table-wrap"><table id="file-table" class="hidden"><thead><tr><th>File</th><th>Status</th></tr></thead><tbody></tbody></table></div>
-    <button id="finish" disabled>Run my audit</button>
-  </section>
+    <section id="step-upload" class="hidden form-stack">
+      <p class="muted">Upload about 3 months of invoices from your vendors: PDF, PNG, JPG, CSV or Excel (XLSX). Up to <span id="max">12</span> files, 10 MB each.</p>
+      <label class="dropzone" id="drop" for="files">
+        <span class="dropzone__title">Drop invoice files here</span>
+        <span class="small">or click to choose files</span>
+        <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.csv,.xlsx" class="hidden">
+      </label>
+      <div class="panel hidden" id="file-panel">
+        <div class="table-wrap"><table id="file-table" class="table"><thead><tr><th>File</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div><button id="finish" class="btn--lg" disabled>Run my audit</button></div>
+    </section>
 
-  <section id="step-wait" class="card hidden">
-    <h2>Reading your invoices…</h2>
-    <p class="muted">This usually takes a minute or two. You can close this page; we'll email you the result.</p>
-  </section>
+    <section id="step-wait" class="card hidden">
+      <h2 class="panel__title">Reading your invoices…</h2>
+      <p class="muted" style="margin-top:8px;">This usually takes a minute or two. You can close this page; we'll email you the result.</p>
+    </section>
 
-  <section id="step-result" class="hidden stack">
-    <div class="card stack">
-      <div id="spend"></div>
-      <p id="overpay" class="big-number"></p>
-      <p>Vendor bills tend to creep up quietly. InvoiceDrift checks every invoice so this number doesn't.</p>
-      <div id="counts" class="small muted"></div>
-      <a class="btn" id="cta" href="/signup.html">See the details: $75/month</a>
-    </div>
-  </section>
+    <section id="step-result" class="hidden">
+      <div class="result-card">
+        <div id="spend"></div>
+        <hr class="result-card__rule">
+        <div class="result-card__finding" id="overpay"></div>
+        <p class="result-card__caption">Vendor bills tend to creep up quietly. InvoiceDrift checks every invoice so this number doesn't.</p>
+        <p class="result-card__fine" id="counts"></p>
+        <a class="btn btn--lg btn--light" id="cta" href="/signup.html">See the details: $75/month</a>
+      </div>
+    </section>
+  </div>
 </main>
 
-<script src="/app.js"></script>
+<script src="/app.js?v=2"></script>
 <script>
 (function () {
   var token = ID.param("t");
@@ -69,11 +91,12 @@
 
   function addRows(list) {
     var tbody = ID.$("#file-table tbody");
-    ID.$("#file-table").classList.remove("hidden");
+    ID.$("#file-panel").classList.remove("hidden");
     list.forEach(function (u) {
       var tr = document.createElement("tr");
       var label = { queued: "Received", duplicate: "Already uploaded", rejected: u.detail || "Not accepted" }[u.status] || u.status;
-      tr.innerHTML = "<td>" + ID.esc(u.filename) + "</td><td>" + ID.esc(label) + "</td>";
+      var badge = { queued: "done", duplicate: "skipped", rejected: "rejected" }[u.status] || u.status;
+      tr.innerHTML = "<td>" + ID.esc(u.filename) + '</td><td><span class="badge badge--' + ID.esc(badge) + '">' + ID.esc(label) + "</span></td>";
       tbody.appendChild(tr);
       if (u.status === "queued") uploaded += 1;
     });
@@ -94,8 +117,8 @@
 
   var drop = ID.$("#drop");
   ID.$("#files").addEventListener("change", function (e) { upload(e.target.files); e.target.value = ""; });
-  ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
-  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("is-dragover"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("is-dragover"); }); });
   drop.addEventListener("drop", function (e) { upload(e.dataTransfer.files); });
 
   ID.$("#finish").addEventListener("click", async function () {
@@ -124,14 +147,14 @@
   function renderResult(r) {
     show("#step-result");
     ID.$("#spend").innerHTML = spendLines(r.recurring_monthly_cents || {}, r.vendor_count || 0)
-      .map(function (l) { return '<p class="big-number" style="margin:0 0 4px;">' + ID.esc(l) + "</p>"; }).join("");
+      .map(function (l) { return '<p class="result-card__spend">' + ID.esc(l) + "</p>"; }).join("");
     var cur = Object.keys(r.recurring_monthly_cents || {})[0] || "USD";
     var over = ID.$("#overpay");
     if (r.overpayment_cents > 0) {
-      over.textContent = "Potential overpayment found: " + ID.moneyWhole(r.overpayment_cents, cur);
-      over.style.color = "var(--danger)";
+      over.innerHTML = '<p class="result-card__caption">Potential overpayment found:</p>' +
+        '<p class="result-card__amount">' + ID.esc(ID.moneyWhole(r.overpayment_cents, cur)) + "</p>";
     } else {
-      over.textContent = "No overpayments found in these invoices";
+      over.innerHTML = '<p class="result-card__spend">No overpayments found in these invoices</p>';
     }
     var counts = r.counts || {};
     var parts = Object.keys(counts).map(function (k) {
@@ -140,6 +163,7 @@
       return counts[k] + " × " + label + note;
     });
     ID.$("#counts").textContent = parts.length ? "Findings: " + parts.join(" · ") : "";
+    ID.$("#counts").classList.toggle("hidden", !parts.length);
     ID.$("#cta").href = r.cta_url || "/signup.html";
   }
 

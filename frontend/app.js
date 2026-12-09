@@ -74,10 +74,17 @@
 
   function notice(el, msg, isError) {
     if (!el) return;
-    el.className = "notice" + (isError ? " error" : "");
+    el.className = "alert " + (isError ? "alert--error" : "alert--info");
+    el.setAttribute("role", isError ? "alert" : "status");
     el.textContent = msg;
     el.classList.remove("hidden");
   }
+
+  var LOGO =
+    '<svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">' +
+    '<rect width="30" height="30" rx="7" fill="#0E1A2B"/>' +
+    '<path d="M8.5 10h13M8.5 15h9.5M8.5 20h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="20.5" cy="20" r="2.4" fill="#FF6B5E"/></svg>';
 
   var FLAG_LABELS = {
     ghost_charge: "Ghost charge",
@@ -106,17 +113,19 @@
     var links = NAV.slice();
     if (me.is_admin) links.push(["/admin-review.html", "Review"]);
     var nav = links.map(function (l) {
-      var active = location.pathname === l[0] ? ' class="active"' : "";
-      return '<a href="' + l[0] + '"' + active + ">" + l[1] + "</a>";
+      var current = location.pathname === l[0] ? ' aria-current="page"' : "";
+      return '<a class="nav__link" href="' + l[0] + '"' + current + ">" + l[1] + "</a>";
     }).join("");
     var header = document.createElement("header");
-    header.className = "topbar";
+    header.className = "site-header";
     header.innerHTML =
-      '<div class="wrap"><a class="logo" href="/dashboard.html">Invoice<span>Drift</span></a>' +
-      '<nav class="nav">' + nav + '</nav><span class="spacer"></span>' +
-      '<span class="muted small">' + esc(me.email) + '</span>' +
-      '<button class="ghost small" id="signout">Sign out</button></div>';
-    document.body.prepend(header);
+      '<div class="container site-header__inner">' +
+      '<a class="brand" href="/dashboard.html">' + LOGO + '<span class="brand__name">InvoiceDrift</span></a>' +
+      '<nav class="nav" aria-label="Main">' + nav +
+      '<span class="site-header__user"><span class="small">' + esc(me.email) + '</span>' +
+      '<button class="btn--secondary btn--sm" id="signout">Sign out</button></span></nav></div>';
+    var skip = $(".skip-link");
+    if (skip) skip.after(header); else document.body.prepend(header);
     $("#signout").addEventListener("click", function () { setToken(null); location.href = "/"; });
     if (opts.requirePaid && !(me.subscription_status === "active" || me.subscription_status === "trialing")) {
       location.href = "/dashboard.html";
@@ -149,7 +158,7 @@
   /** <select> for an item's billing interval. "unknown" shows as monthly (that's how it's counted). */
   function intervalSelect(stored, months) {
     var current = STORED_TO_CHOICE[stored] || "monthly";
-    return '<select class="interval" aria-label="Billing interval" style="width:auto;padding:4px 8px;">' +
+    return '<select class="interval select--sm" aria-label="Billing interval">' +
       INTERVAL_CHOICES.map(function (c) {
         var label = c[0] === "custom" && current === "custom" && months ? "Every " + months + " months" : c[1];
         if (c[0] === "monthly" && stored === "unknown") label = "Monthly (assumed)";

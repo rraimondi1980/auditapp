@@ -5,62 +5,258 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InvoiceDrift for managed service providers</title>
 <meta name="description" content="MSPs: catch the endpoints, seats and backup devices you're still paying for after a client offboards.">
-<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css?v=2">
 </head>
 <body>
-<header class="topbar"><div class="wrap">
-  <a class="logo" href="/?seg=msp">Invoice<span>Drift</span></a>
-  <span class="spacer"></span>
-  <nav class="nav"><a href="#pricing">Pricing</a><a href="/signup.html?seg=msp">Sign in</a></nav>
-</div></header>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<main>
-  <section class="hero"><div class="wrap">
-    <h1>Stop paying for endpoints your clients already offboarded.</h1>
-    <p class="lead">Your vendor bills are per seat, per device, per license, and they only ever go up. Forward your distributor and vendor invoices; InvoiceDrift flags RMM agents, backup devices, antivirus seats and Microsoft 365 licenses that are still billed after a client leaves, plus quiet price hikes and duplicate charges.</p>
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/?seg=msp">
+      <svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect width="30" height="30" rx="7" fill="#0E1A2B"/><path d="M8.5 10h13M8.5 15h9.5M8.5 20h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="20.5" cy="20" r="2.4" fill="#FF6B5E"/></svg>
+      <span class="brand__name">InvoiceDrift</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav__link" href="#how">How it works</a>
+      <a class="nav__link" href="#pricing">Pricing</a>
+      <a class="nav__link" href="/signup.html?seg=msp">Sign in</a>
+      <a class="btn" href="#audit">Start free audit</a>
+    </nav>
+  </div>
+</header>
 
-    <div class="card" style="max-width:620px;margin-top:24px;">
-      <h2>Free audit of your vendor bills</h2>
-      <p class="muted">Upload about 3 months of invoices: Microsoft 365, ConnectWise, Kaseya, your backup and antivirus vendors. No account, no card. You get back the total potential overpayment.</p>
-      <div id="audit-msg" class="hidden"></div>
-      <form id="audit-form" class="inline-form">
-        <input type="email" id="audit-email" required placeholder="you@yourmsp.com" aria-label="Email address" autocomplete="email">
-        <button type="submit">Start free audit</button>
+<main id="main">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <div class="hero__head">
+        <h1 id="hero-title" class="display">Stop paying for endpoints your clients already offboarded.</h1>
+      </div>
+
+      <div class="hero__body">
+        <div class="hero__copy">
+          <p class="lede">Your vendor bills are per seat, per device, per license, and they only ever go up. Forward your distributor and vendor invoices; InvoiceDrift flags RMM agents, backup devices, antivirus seats and Microsoft 365 licenses that are still billed after a client leaves, plus quiet price hikes and duplicate charges.</p>
+
+          <div class="card audit-card" id="audit">
+            <div class="audit-card__intro">
+              <h2 class="audit-card__title">Free audit of your vendor bills</h2>
+              <p class="audit-card__text">Upload about 3 months of invoices: Microsoft 365, ConnectWise, Kaseya, your backup and antivirus vendors. No account, no card. You get back the total potential overpayment.</p>
+            </div>
+            <div id="audit-msg" class="hidden"></div>
+            <form class="audit-form" id="audit-form" data-audit-start action="/audit.html" method="get">
+              <div class="form-row">
+                <div class="field">
+                  <label for="audit-email">Email address</label>
+                  <input id="audit-email" name="email" type="email" autocomplete="email" placeholder="you@yourmsp.com" required>
+                </div>
+                <button type="submit" class="btn--lg">Start free audit</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <figure class="hero__figure">
+          <div class="invoice">
+            <div class="invoice__head">
+              <div>
+                <p class="invoice__kicker">Invoice · Example</p>
+                <p class="invoice__vendor">Microsoft 365</p>
+              </div>
+              <p class="invoice__meta">INV-20431<br>Jan 1 – Jan 31, 2027</p>
+            </div>
+            <div class="invoice__scroll">
+              <table class="invoice__table">
+                <caption class="sr-only">Example invoice with three flagged lines</caption>
+                <thead>
+                  <tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Unit</th><th scope="col">Amount</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="is-flagged">
+                    <td>Microsoft 365 Business Premium</td>
+                    <td class="num">25</td>
+                    <td class="num">$22.00</td>
+                    <td class="num"><span class="squiggle">$550.00</span></td>
+                  </tr>
+                  <tr class="invoice__note">
+                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">1</span>Ghost charge</span><span>25 seats billed, you use 21</span><span class="flag-note__amount">+$88.00/mo</span></span></td>
+                  </tr>
+                  <tr class="is-flagged">
+                    <td>Exchange Online (Plan 1)</td>
+                    <td class="num">6</td>
+                    <td class="num"><s class="was">$4.00</s> $4.40</td>
+                    <td class="num">$26.40</td>
+                  </tr>
+                  <tr class="invoice__note">
+                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">2</span>Price increase</span><span>$4.00 → $4.40 per seat (+10%)</span><span class="flag-note__amount">+$2.40/mo</span></span></td>
+                  </tr>
+                  <tr>
+                    <td>Microsoft 365 Business Basic</td>
+                    <td class="num">3</td>
+                    <td class="num">$6.00</td>
+                    <td class="num">$18.00</td>
+                  </tr>
+                  <tr class="is-flagged">
+                    <td>Teams Phone Standard</td>
+                    <td class="num">4</td>
+                    <td class="num">$10.00</td>
+                    <td class="num">$40.00</td>
+                  </tr>
+                  <tr class="invoice__note">
+                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">3</span>New item</span><span>Not on last month's invoice</span><span class="flag-note__amount">+$40.00/mo</span></span></td>
+                  </tr>
+                  <tr class="invoice__total">
+                    <td colspan="3">Total</td>
+                    <td class="num">$634.40</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="invoice__foot">
+              <span>3 findings on this invoice</span>
+              <span class="num">+$130.40/mo · +$1,564.80/yr</span>
+            </div>
+          </div>
+          <figcaption class="figure-caption">Example: every line checked against last month's invoice.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <h2 class="section__title" id="how-title">How it works</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="step__num" aria-hidden="true">01</span>
+          <h3 class="step__title">Forward your invoices</h3>
+          <p class="step__text">Every account gets a private forwarding address. Forward vendor invoice emails, or upload PDFs and spreadsheets.</p>
+          <p class="address-chip"><span>invoices+k3j9x2m4p7qa</span><span>@inbound.invoicedrift.com</span></p>
+        </li>
+        <li class="step">
+          <span class="step__num" aria-hidden="true">02</span>
+          <h3 class="step__title">We read every line</h3>
+          <p class="step__text">Each invoice becomes line items: seats, devices, licenses, mailboxes, unit prices. We compare them with last month.</p>
+        </li>
+        <li class="step">
+          <span class="step__num" aria-hidden="true">03</span>
+          <h3 class="step__title">Get a weekly digest</h3>
+          <p class="step__text">One email a week with what changed and what it costs you, per month and per year.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="catch-title">
+    <div class="container">
+      <h2 class="section__title" id="catch-title">What MSPs find</h2>
+      <ul class="catch-grid">
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 11h6"/></svg>
+          <h3 class="catch__title">Ghost endpoints</h3>
+          <p class="catch__text">"I only use 40 of these": we flag every month you're billed for 46.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg>
+          <h3 class="catch__title">License creep</h3>
+          <p class="catch__text">Microsoft 365 seat counts that grow while your client headcount doesn't.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <h3 class="catch__title">Backup device drift</h3>
+          <p class="catch__text">Protected devices still billed after the hardware was retired.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+          <h3 class="catch__title">Price increases</h3>
+          <p class="catch__text">Per-agent prices that rise a few percent at renewal.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8" width="12" height="13" rx="2"/><path d="M15.5 8V5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3"/></svg>
+          <h3 class="catch__title">Duplicate charges</h3>
+          <p class="catch__text">The same SKU twice, on one invoice or across two.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13v3l2 1.5"/></svg>
+          <h3 class="catch__title">Renewals coming up</h3>
+          <p class="catch__text">Annual terms 45 days before they roll over.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="pricing" aria-labelledby="pricing-title">
+    <div class="container pricing">
+      <div class="price-card">
+        <h2 class="price-card__title" id="pricing-title">One plan</h2>
+        <p class="price"><span class="price__amount">$75</span><span class="price__unit">USD / month</span></p>
+        <p class="price-card__text">Flat price. No tiers, no per-seat pricing, however many clients you manage.</p>
+        <a class="btn btn--lg" href="/signup.html?seg=msp">Get started</a>
+      </div>
+      <div class="result-card" role="group" aria-label="Example free audit result">
+        <p class="result-card__label">Example free audit result</p>
+        <p class="result-card__spend">You're paying <span class="nowrap">$4,280/month</span> ($51,360/year) across 7 vendors.</p>
+        <hr class="result-card__rule">
+        <div class="result-card__finding">
+          <p class="result-card__caption">Potential overpayment found</p>
+          <p class="result-card__amount">$1,140</p>
+          <p class="result-card__caption">2 price increases · 1 duplicate charge</p>
+        </div>
+        <p class="result-card__fine">Details of each finding are shown after you subscribe.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" aria-labelledby="cta-title">
+    <div class="container cta-band__inner">
+      <div class="cta-band__copy">
+        <h2 class="cta-band__title" id="cta-title">Start with a free audit.</h2>
+        <p class="cta-band__text">No account, no card. We email you the result. One email, no spam.</p>
+      </div>
+      <form class="cta-band__form" data-audit-start action="/audit.html" method="get">
+        <div class="form-row">
+          <div class="field">
+            <label for="audit-email-2">Email address</label>
+            <input id="audit-email-2" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+          </div>
+          <button type="submit" class="btn--lg btn--light">Start free audit</button>
+        </div>
+        <div class="hidden" data-audit-msg style="margin-top:12px;"></div>
       </form>
     </div>
-  </div></section>
+  </section>
 
-  <section class="section"><div class="wrap">
-    <h2>What MSPs find</h2>
-    <div class="grid cols-3">
-      <div class="card tight"><h3>Ghost endpoints</h3><p class="muted small">"I only use 40 of these": we flag every month you're billed for 46.</p></div>
-      <div class="card tight"><h3>License creep</h3><p class="muted small">Microsoft 365 seat counts that grow while your client headcount doesn't.</p></div>
-      <div class="card tight"><h3>Backup device drift</h3><p class="muted small">Protected devices still billed after the hardware was retired.</p></div>
-      <div class="card tight"><h3>Price increases</h3><p class="muted small">Per-agent prices that rise a few percent at renewal.</p></div>
-      <div class="card tight"><h3>Duplicate charges</h3><p class="muted small">The same SKU twice, on one invoice or across two.</p></div>
-      <div class="card tight"><h3>Renewals coming up</h3><p class="muted small">Annual terms 45 days before they roll over.</p></div>
-    </div>
-  </div></section>
-
-  <section class="section" id="pricing"><div class="wrap">
-    <div class="card soft" style="max-width:520px;">
-      <h2>One plan</h2>
-      <p class="price">$75<span class="muted" style="font-size:1rem;font-weight:500;"> USD / month</span></p>
-      <p>Flat price. No tiers, no per-seat pricing, however many clients you manage.</p>
-      <a class="btn" href="/signup.html?seg=msp">Get started</a>
-    </div>
-  </div></section>
 </main>
-<footer class="site"><div class="wrap">InvoiceDrift: invoice checks for any business billed per seat, device or license. <a href="/">Main site</a></div></footer>
 
-<script src="/app.js"></script>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <a class="brand" href="/?seg=msp"><span class="brand__name">InvoiceDrift</span></a>
+      <p class="site-footer__tagline">InvoiceDrift: invoice checks for any business billed per seat, device or license.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="/signup.html?seg=msp">Sign in</a>
+      <a href="/">Main site</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/app.js?v=2"></script>
 <script>
-ID.$("#audit-form").addEventListener("submit", async function (e) {
-  e.preventDefault();
-  try {
-    var r = await ID.api("/api/audit/start", { body: { email: ID.$("#audit-email").value, industry: "msp" }, auth: false });
-    location.href = "/audit.html?t=" + encodeURIComponent(r.audit_token) + "&seg=msp";
-  } catch (err) { ID.notice(ID.$("#audit-msg"), err.message, true); }
+Array.prototype.forEach.call(document.querySelectorAll("form[data-audit-start]"), function (form) {
+  var msg = form.querySelector("[data-audit-msg]") || ID.$("#audit-msg");
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    try {
+      var r = await ID.api("/api/audit/start", { body: { email: form.querySelector('input[type="email"]').value, industry: "msp" }, auth: false });
+      location.href = "/audit.html?t=" + encodeURIComponent(r.audit_token) + "&seg=msp";
+    } catch (err) { ID.notice(msg, err.message, true); }
+  });
 });
 </script>
 </body>

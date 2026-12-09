@@ -4,87 +4,289 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InvoiceDrift: find the charges you shouldn't be paying</title>
-<meta name="description" content="Forward your vendor invoices. InvoiceDrift catches seats you no longer use, quiet price hikes, duplicate charges and surprise renewals.">
-<link rel="stylesheet" href="/styles.css">
+<meta name="description" content="Forward your vendor invoices. InvoiceDrift catches seats you no longer use, quiet price hikes, duplicate charges and surprise renewals. Start with a free audit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css?v=2">
 </head>
 <body>
-<header class="topbar"><div class="wrap">
-  <a class="logo" href="/">Invoice<span>Drift</span></a>
-  <span class="spacer"></span>
-  <nav class="nav"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="/signup.html">Sign in</a></nav>
-</div></header>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<main>
-  <section class="hero"><div class="wrap">
-    <h1 id="headline">Find the charges you shouldn't be paying.</h1>
-    <p class="lead" id="subhead">Forward your vendor invoices. We catch seats you no longer use, quiet price hikes, duplicate charges and surprise renewals.</p>
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/">
+      <svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect width="30" height="30" rx="7" fill="#0E1A2B"/><path d="M8.5 10h13M8.5 15h9.5M8.5 20h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="20.5" cy="20" r="2.4" fill="#FF6B5E"/></svg>
+      <span class="brand__name">InvoiceDrift</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav__link" href="#how">How it works</a>
+      <a class="nav__link" href="#pricing">Pricing</a>
+      <a class="nav__link" href="/signup.html">Sign in</a>
+      <a class="btn" href="#audit">Start free audit</a>
+    </nav>
+  </div>
+</header>
 
-    <div class="card" style="max-width:620px;margin-top:24px;" id="audit">
-      <h2>Free audit: see what you're overpaying</h2>
-      <p class="muted">Upload about 3 months of invoices (PDF, CSV or Excel). No account, no card. You get back one number: the total potential overpayment we find.</p>
-      <div id="audit-msg" class="hidden"></div>
-      <form id="audit-form" class="stack">
-        <div class="inline-form">
-          <input type="email" id="audit-email" required placeholder="you@company.com" aria-label="Email address" autocomplete="email">
-          <button type="submit">Start free audit</button>
+<main id="main">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <div class="hero__head">
+        <p class="eyebrow">For anything billed per seat, device or license</p>
+        <h1 id="hero-title" class="display">Find the charges you shouldn't be paying.</h1>
+      </div>
+
+      <div class="hero__body">
+        <div class="hero__copy">
+          <p class="lede">Forward your vendor invoices. We catch seats you no longer use, quiet price hikes, duplicate charges and surprise renewals.</p>
+
+          <div class="card audit-card" id="audit">
+            <div class="audit-card__intro">
+              <h2 class="audit-card__title">Free audit: see what you're overpaying</h2>
+              <p class="audit-card__text">Upload about 3 months of invoices (PDF, CSV or Excel). No account, no card. You get back two numbers: what you spend each month with these vendors, and the total potential overpayment we find.</p>
+            </div>
+            <div id="audit-msg" class="hidden"></div>
+            <form class="audit-form" id="audit-form" data-audit-start action="/audit.html" method="get">
+              <div class="form-row">
+                <div class="field">
+                  <label for="audit-email">Email address</label>
+                  <input id="audit-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+                </div>
+                <button type="submit" class="btn--lg">Start free audit</button>
+              </div>
+              <p class="form-note">We email you the result. One email, no spam.</p>
+            </form>
+          </div>
         </div>
-        <p class="small muted">We email you the result. One email, no spam.</p>
+
+        <figure class="hero__figure">
+          <div class="invoice">
+            <div class="invoice__head">
+              <div>
+                <p class="invoice__kicker">Invoice · Example</p>
+                <p class="invoice__vendor">Microsoft 365</p>
+              </div>
+              <p class="invoice__meta">INV-20431<br>Jan 1 – Jan 31, 2027</p>
+            </div>
+            <div class="invoice__scroll">
+              <table class="invoice__table">
+                <caption class="sr-only">Example invoice with three flagged lines</caption>
+                <thead>
+                  <tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Unit</th><th scope="col">Amount</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="is-flagged">
+                    <td>Microsoft 365 Business Premium</td>
+                    <td class="num">25</td>
+                    <td class="num">$22.00</td>
+                    <td class="num"><span class="squiggle">$550.00</span></td>
+                  </tr>
+                  <tr class="invoice__note">
+                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">1</span>Ghost charge</span><span>25 seats billed, you use 21</span><span class="flag-note__amount">+$88.00/mo</span></span></td>
+                  </tr>
+                  <tr class="is-flagged">
+                    <td>Exchange Online (Plan 1)</td>
+                    <td class="num">6</td>
+                    <td class="num"><s class="was">$4.00</s> $4.40</td>
+                    <td class="num">$26.40</td>
+                  </tr>
+                  <tr class="invoice__note">
+                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">2</span>Price increase</span><span>$4.00 → $4.40 per seat (+10%)</span><span class="flag-note__amount">+$2.40/mo</span></span></td>
+                  </tr>
+                  <tr>
+                    <td>Microsoft 365 Business Basic</td>
+                    <td class="num">3</td>
+                    <td class="num">$6.00</td>
+                    <td class="num">$18.00</td>
+                  </tr>
+                  <tr class="is-flagged">
+                    <td>Teams Phone Standard</td>
+                    <td class="num">4</td>
+                    <td class="num">$10.00</td>
+                    <td class="num">$40.00</td>
+                  </tr>
+                  <tr class="invoice__note">
+                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">3</span>New item</span><span>Not on last month's invoice</span><span class="flag-note__amount">+$40.00/mo</span></span></td>
+                  </tr>
+                  <tr class="invoice__total">
+                    <td colspan="3">Total</td>
+                    <td class="num">$634.40</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="invoice__foot">
+              <span>3 findings on this invoice</span>
+              <span class="num">+$130.40/mo · +$1,564.80/yr</span>
+            </div>
+          </div>
+          <figcaption class="figure-caption">Example: every line checked against last month's invoice.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <h2 class="section__title" id="how-title">How it works</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="step__num" aria-hidden="true">01</span>
+          <h3 class="step__title">Forward your invoices</h3>
+          <p class="step__text">Every account gets a private forwarding address. Forward vendor invoice emails, or upload PDFs and spreadsheets.</p>
+          <p class="address-chip"><span>invoices+k3j9x2m4p7qa</span><span>@inbound.invoicedrift.com</span></p>
+        </li>
+        <li class="step">
+          <span class="step__num" aria-hidden="true">02</span>
+          <h3 class="step__title">We read every line</h3>
+          <p class="step__text">Each invoice becomes line items: seats, devices, licenses, mailboxes, unit prices. We compare them with last month.</p>
+        </li>
+        <li class="step">
+          <span class="step__num" aria-hidden="true">03</span>
+          <h3 class="step__title">Get a weekly digest</h3>
+          <p class="step__text">One email a week with what changed and what it costs you, per month and per year.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="catch-title">
+    <div class="container">
+      <h2 class="section__title" id="catch-title">What we catch</h2>
+      <ul class="catch-grid">
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 11h6"/></svg>
+          <h3 class="catch__title">Ghost charges</h3>
+          <p class="catch__text">Seats and devices still billed after you removed them, or more than you actually use.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+          <h3 class="catch__title">Quiet price hikes</h3>
+          <p class="catch__text">Unit prices that creep up a few percent at a time.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg>
+          <h3 class="catch__title">Seat-count jumps</h3>
+          <p class="catch__text">Quantities that grow without anyone asking for them.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8" width="12" height="13" rx="2"/><path d="M15.5 8V5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3"/></svg>
+          <h3 class="catch__title">Duplicate charges</h3>
+          <p class="catch__text">The same charge twice, on one invoice or across two.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+          <h3 class="catch__title">New line items</h3>
+          <p class="catch__text">Add-ons that appear on a bill you thought you knew.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13v3l2 1.5"/></svg>
+          <h3 class="catch__title">Upcoming renewals</h3>
+          <p class="catch__text">Annual plans that are about to roll over, with time to decide.</p>
+        </li>
+      </ul>
+      <div class="vendors">
+        <p class="vendors__label">Works with the vendors you already pay:</p>
+        <ul class="vendors__list">
+          <li>Microsoft 365</li>
+          <li>Adobe</li>
+          <li>Zoom</li>
+          <li>QuickBooks</li>
+          <li>Dentrix</li>
+          <li>Clio</li>
+          <li>AppFolio</li>
+          <li class="vendors__more">backup and antivirus services, and more</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="pricing" aria-labelledby="pricing-title">
+    <div class="container pricing">
+      <div class="price-card">
+        <h2 class="price-card__title" id="pricing-title">One plan</h2>
+        <p class="price"><span class="price__amount">$75</span><span class="price__unit">USD / month</span></p>
+        <p class="price-card__text">Flat price. No tiers, no per-seat pricing. Cancel any time.</p>
+        <ul class="checklist">
+          <li>A private forwarding address</li>
+          <li>Every invoice read line by line</li>
+          <li>A weekly digest of what changed</li>
+        </ul>
+        <a class="btn btn--lg" id="signup-link" href="/signup.html">Get started</a>
+      </div>
+      <div class="result-card" role="group" aria-label="Example free audit result">
+        <p class="result-card__label">Example free audit result</p>
+        <p class="result-card__spend">You're paying <span class="nowrap">$4,280/month</span> ($51,360/year) across 7 vendors.</p>
+        <hr class="result-card__rule">
+        <div class="result-card__finding">
+          <p class="result-card__caption">Potential overpayment found</p>
+          <p class="result-card__amount">$1,140</p>
+          <p class="result-card__caption">2 price increases · 1 duplicate charge</p>
+        </div>
+        <p class="result-card__fine">Details of each finding are shown after you subscribe.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" aria-labelledby="cta-title">
+    <div class="container cta-band__inner">
+      <div class="cta-band__copy">
+        <h2 class="cta-band__title" id="cta-title">Start with a free audit.</h2>
+        <p class="cta-band__text">No account, no card. We email you the result. One email, no spam.</p>
+      </div>
+      <form class="cta-band__form" data-audit-start action="/audit.html" method="get">
+        <div class="form-row">
+          <div class="field">
+            <label for="audit-email-2">Email address</label>
+            <input id="audit-email-2" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+          </div>
+          <button type="submit" class="btn--lg btn--light">Start free audit</button>
+        </div>
+        <div class="hidden" data-audit-msg style="margin-top:12px;"></div>
       </form>
     </div>
-  </div></section>
+  </section>
 
-  <section class="section" id="how"><div class="wrap">
-    <h2>How it works</h2>
-    <div class="grid cols-3">
-      <div class="card"><h3>1. Forward your invoices</h3><p class="muted">Every account gets a private forwarding address. Forward vendor invoice emails, or upload PDFs and spreadsheets.</p></div>
-      <div class="card"><h3>2. We read every line</h3><p class="muted">Each invoice becomes line items: seats, devices, licenses, mailboxes, unit prices. We compare them with last month.</p></div>
-      <div class="card"><h3>3. Get a weekly digest</h3><p class="muted">One email a week with what changed and what it costs you, per month and per year.</p></div>
-    </div>
-  </div></section>
-
-  <section class="section"><div class="wrap">
-    <h2>What we catch</h2>
-    <div class="grid cols-3" id="catches">
-      <div class="card tight"><h3>Ghost charges</h3><p class="muted small">Seats and devices still billed after you removed them, or more than you actually use.</p></div>
-      <div class="card tight"><h3>Quiet price hikes</h3><p class="muted small">Unit prices that creep up a few percent at a time.</p></div>
-      <div class="card tight"><h3>Seat-count jumps</h3><p class="muted small">Quantities that grow without anyone asking for them.</p></div>
-      <div class="card tight"><h3>Duplicate charges</h3><p class="muted small">The same charge twice, on one invoice or across two.</p></div>
-      <div class="card tight"><h3>New line items</h3><p class="muted small">Add-ons that appear on a bill you thought you knew.</p></div>
-      <div class="card tight"><h3>Upcoming renewals</h3><p class="muted small">Annual plans that are about to roll over, with time to decide.</p></div>
-    </div>
-    <p class="muted small" style="margin-top:16px;" id="examples">Works with the vendors you already pay: Microsoft 365, Adobe, Zoom, QuickBooks, Dentrix, Clio, AppFolio, backup and antivirus services, and more.</p>
-  </div></section>
-
-  <section class="section" id="pricing"><div class="wrap">
-    <div class="card soft" style="max-width:520px;">
-      <h2>One plan</h2>
-      <p class="price">$75<span class="muted" style="font-size:1rem;font-weight:500;"> USD / month</span></p>
-      <p>Flat price. No tiers, no per-seat pricing. Cancel any time.</p>
-      <a class="btn" id="signup-link" href="/signup.html">Get started</a>
-    </div>
-  </div></section>
 </main>
 
-<footer class="site"><div class="wrap">InvoiceDrift: invoice checks for businesses and households billed per seat, device or license.</div></footer>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <a class="brand" href="/"><span class="brand__name">InvoiceDrift</span></a>
+      <p class="site-footer__tagline">Invoice checks for businesses and households billed per seat, device or license.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="/signup.html">Sign in</a>
+    </nav>
+  </div>
+</footer>
 
-<script src="/app.js"></script>
+<script src="/app.js?v=2"></script>
 <script>
 (function () {
   var seg = ID.segment();
   if (seg) ID.$("#signup-link").href = "/signup.html?seg=" + encodeURIComponent(seg);
-  ID.$("#audit-form").addEventListener("submit", async function (e) {
-    e.preventDefault();
-    var btn = e.target.querySelector("button");
-    btn.disabled = true;
-    try {
-      var r = await ID.api("/api/audit/start", {
-        body: { email: ID.$("#audit-email").value, industry: ID.segment() }, auth: false
-      });
-      location.href = "/audit.html?t=" + encodeURIComponent(r.audit_token);
-    } catch (err) {
-      ID.notice(ID.$("#audit-msg"), err.message, true);
-      btn.disabled = false;
-    }
+  // Both "Start free audit" forms: create the audit, then go to the upload page.
+  Array.prototype.forEach.call(document.querySelectorAll("form[data-audit-start]"), function (form) {
+    var msg = form.querySelector("[data-audit-msg]") || ID.$("#audit-msg");
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var btn = form.querySelector("button");
+      btn.disabled = true;
+      try {
+        var r = await ID.api("/api/audit/start", {
+          body: { email: form.querySelector('input[type="email"]').value, industry: ID.segment() }, auth: false
+        });
+        location.href = "/audit.html?t=" + encodeURIComponent(r.audit_token);
+      } catch (err) {
+        ID.notice(msg, err.message, true);
+        btn.disabled = false;
+      }
+    });
   });
 })();
 </script>

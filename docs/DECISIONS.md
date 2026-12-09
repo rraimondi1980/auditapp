@@ -331,3 +331,36 @@ sections below.
   `invoicedrift_monthly_usd_75` and the webhook by URL. It only creates a Portal configuration if
   none exists. Stripe shows a webhook secret only when the endpoint is created, so a re-run says
   so instead of printing one.
+
+## Site design "Ledger" (2026-12-09, owner request)
+
+- **New stylesheet and landing page from the owner's design files.** `frontend/styles.css` is the
+  owner's `invoicedrift-styles.css` with two appendices: section 11 (helpers kept from the old
+  stylesheet: `.row`, `.spacer`, `.stack`, `.mono`, `iframe.digest`, `details summary`) and
+  section 12 (small app-page additions: compact table controls, `.toggle`, `.container--narrow`,
+  alert spacing). `frontend/index.html` is the owner's `invoicedrift-index.html` plus the hooks
+  the old page had: `#audit-form`, `#audit-msg`, `#signup-link` (carries `?seg=`) and the script.
+- **Both "Start free audit" forms** (marked `data-audit-start`) run the old audit form's code:
+  `POST /api/audit/start` with `industry` = the remembered `?seg=`, then redirect to
+  `/audit.html?t=...`. Errors show next to the form that was used. Without JavaScript they fall
+  back to `GET /audit.html`, which asks for the email again.
+- **JS class hooks moved to the new names.** The drag state is `.is-dragover` (was `.over`).
+  `ID.notice()` writes `.alert .alert--info|--error` (was `.notice`). The signed-in header from
+  `ID.renderShell()` is `.site-header` with `.nav__link` and `aria-current="page"`. Ids,
+  `data-` attributes, `select.interval`, `.monthly`, `tr.lines` and `#diff-<id>` are unchanged.
+- **Badges use the stored value** (`badge--<flag>`, `badge--<status>`), not severity. Expectation
+  chips on the items page use `badge--active`.
+- **The MSP page has the same sections as the new index.** It keeps its own copy where it has some
+  (hero, audit card, "What MSPs find", pricing text, footer). Sections it never had (how it works,
+  the example invoice, the example audit result, the closing call to action) reuse the
+  vertical-neutral blocks from `index.html` verbatim. Both of its audit forms still send
+  `industry: "msp"`. Its audit card copy still says "the total potential overpayment" and does
+  not mention monthly spend; that copy was kept as-is.
+- **Audit result order** stays as decided earlier: monthly spend, then the overpayment (or "No
+  overpayments found in these invoices"), then the "Vendor bills tend to creep up quietly" line,
+  then the counts by type. The API already returned `recurring_monthly_cents` and `vendor_count`
+  (2026-12-09 audit change), so no backend change was needed.
+- **Light theme only.** The old stylesheet had a dark mode; the new design does not, so it was
+  dropped.
+- **Cache busting:** every page links `/styles.css?v=2` and `/app.js?v=2`. Bump the number when
+  either file changes in a way old cached copies would break.
