@@ -268,8 +268,8 @@ sections below.
   "What best describes you?" select lists every segment equally. Digest HTML is shown in a
   sandboxed `iframe srcdoc`.
 - **Vertical neutrality is tested**: `tests/test_audit.py` scans `app/` and `frontend/` for "msp"
-  copy (outside `frontend/for/msp.html`, the `?seg=msp` passthrough and the segment option value)
-  and for the word "SaaS".
+  copy (outside the segment option value) and for the word "SaaS". Since 2026-12-09 it also
+  checks that no `frontend/for/` landing pages exist (see "No MSP landing page" below).
 
 ## Hardening (Day 7)
 
@@ -350,12 +350,7 @@ sections below.
   `data-` attributes, `select.interval`, `.monthly`, `tr.lines` and `#diff-<id>` are unchanged.
 - **Badges use the stored value** (`badge--<flag>`, `badge--<status>`), not severity. Expectation
   chips on the items page use `badge--active`.
-- **The MSP page has the same sections as the new index.** It keeps its own copy where it has some
-  (hero, audit card, "What MSPs find", pricing text, footer). Sections it never had (how it works,
-  the example invoice, the example audit result, the closing call to action) reuse the
-  vertical-neutral blocks from `index.html` verbatim. Both of its audit forms still send
-  `industry: "msp"`. Its audit card copy still says "the total potential overpayment" and does
-  not mention monthly spend; that copy was kept as-is.
+- **The MSP page was restyled in this commit, then removed** (next section).
 - **Audit result order** stays as decided earlier: monthly spend, then the overpayment (or "No
   overpayments found in these invoices"), then the "Vendor bills tend to creep up quietly" line,
   then the counts by type. The API already returned `recurring_monthly_cents` and `vendor_count`
@@ -364,3 +359,15 @@ sections below.
   dropped.
 - **Cache busting:** every page links `/styles.css?v=2` and `/app.js?v=2`. Bump the number when
   either file changes in a way old cached copies would break.
+
+## No MSP landing page (2026-12-09, owner decision)
+
+- **The owner will not market InvoiceDrift to MSPs specifically**, so `frontend/for/msp.html` is
+  gone. This overrides the build prompt's "MSPs are the launch beachhead" and its first segment
+  page. The product was already vertical-neutral; now the site is too.
+- **Kept on purpose:** the sign-up form's optional "What best describes you?" select still lists
+  "IT / managed services" as one of eight equal choices. `?seg=` on any URL is still remembered
+  and stored as `industry` for marketing, so a campaign link can tag signups without a page of
+  its own.
+- **Enforced by a test:** `test_no_vertical_specific_words_in_product_code_or_copy` now fails if
+  `frontend/for/` exists, and has no MSP page exemption any more.

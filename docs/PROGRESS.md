@@ -10,3 +10,4 @@
 - 2026-12-09 (owner update): decisions locked in DECISIONS.md; billing interval overrides (one_time/monthly/quarterly/yearly/custom N months) on line items, expectations and admin edits; quarterly inference. 94 tests green.
 - 2026-12-09: local SQLite preview + demo seed, admin 'open original file', worker retry and Textract async tests, Stripe setup and secrets scripts. 104 tests green.
 - 2026-12-09: new "Ledger" site design applied to every page (owner's styles.css and index.html; app pages restyled, JS hooks kept). 104 tests green.
+- 2026-12-09 (owner decision): MSP landing page removed; the site is vertical-neutral throughout.

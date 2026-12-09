@@ -206,9 +206,9 @@ free audit upload ────────┘                               │
   subclass and register it in `get_parser()`.
 - `app/routers/` holds the JSON API.
 - `frontend/` holds the static pages.
-- `frontend/for/msp.html` is the first segment landing page. It is the same product with
-  different copy. `?seg=<segment>` on any page is stored as the customer's `industry`, which is
-  used for marketing only.
+- There are no segment landing pages; the site speaks to anyone billed per seat, device or
+  license. `?seg=<segment>` on any page (for example from a campaign link) is stored as the
+  customer's `industry`, which is used for marketing only.
 
 ## Launch checklist (Day 7)
 
@@ -220,4 +220,4 @@ free audit upload ────────┘                               │
       arrives.
 - [ ] Do a Stripe test-mode run (checkout, portal card change, cancel), then switch Stripe to
       live mode.
-- [ ] Start outreach, beginning with the `/for/msp.html` page and the free audit link.
+- [ ] Start outreach with the landing page and the free audit link.

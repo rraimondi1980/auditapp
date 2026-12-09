@@ -194,7 +194,8 @@ def test_admin_approves_held_invoice_and_it_gets_diffed(client, db, make_custome
 def test_no_vertical_specific_words_in_product_code_or_copy():
     root = Path(__file__).resolve().parent.parent
     banned = ("saas",)
-    msp_ok = {root / "frontend" / "for" / "msp.html"}
+    # No segment landing pages: the product and its site are not marketed to one vertical.
+    assert not (root / "frontend" / "for").exists()
     for folder in ("app", "frontend"):
         for path in (root / folder).rglob("*"):
             if path.suffix not in {".py", ".html", ".js", ".css", ".j2"}:
@@ -202,7 +203,7 @@ def test_no_vertical_specific_words_in_product_code_or_copy():
             text = path.read_text(encoding="utf-8").lower()
             for word in banned:
                 assert word not in text, f"'{word}' found in {path}"
-            if path not in msp_ok and path.suffix != ".py":
-                # The segment value itself may appear (industry option / ?seg=msp passthrough).
+            if path.suffix != ".py":
+                # The segment value itself may appear (the signup industry option).
                 stripped = text.replace("?seg=msp", "").replace('value="msp"', "")
                 assert "msp" not in stripped, f"MSP copy in {path}"
