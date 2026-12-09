@@ -1,3 +1,5 @@
 # Progress
 
 - Day 1 (2026-12-09): skeleton. pyproject, config, db session, /healthz, all models, initial Alembic migration (reviewed), CI, render.yaml; normalize + match with tests green. Render deploy pending (needs the user's Render account).
+- Day 2 (2026-12-09): ingest. Magic-link auth + JWT, /api/me, forwarding addresses, portal upload, S3/local storage, parse_jobs worker, Textract + spreadsheet parsers, Postmark inbound webhook. Committed together with Day 3 because the worker runs the diff engine.
+- Day 3 (2026-12-09): diff engine. Vendor resolution, fingerprints, matching, six rules, confidence + publish gate, baselines, review items; both spec changes (non-unique invoice numbers, ghost/seat dedupe). 54 tests green.

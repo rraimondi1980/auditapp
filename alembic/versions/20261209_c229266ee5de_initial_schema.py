@@ -223,7 +223,7 @@ def upgrade() -> None:
     with op.batch_alter_table('invoices', schema=None) as batch_op:
         batch_op.create_index('ix_invoices_customer_vendor_date', ['customer_id', 'vendor_id', 'invoice_date'], unique=False)
         batch_op.create_index(batch_op.f('ix_invoices_upload_id'), ['upload_id'], unique=False)
-        batch_op.create_index('uq_invoices_customer_vendor_number', ['customer_id', 'vendor_id', 'invoice_number'], unique=True, postgresql_where=sa.text('invoice_number IS NOT NULL'), sqlite_where=sa.text('invoice_number IS NOT NULL'))
+        batch_op.create_index('ix_invoices_customer_vendor_number', ['customer_id', 'vendor_id', 'invoice_number'], unique=False)
 
     op.create_table('parse_jobs',
     sa.Column('upload_id', sa.Uuid(), nullable=False),
@@ -403,7 +403,7 @@ def downgrade() -> None:
 
     op.drop_table('parse_jobs')
     with op.batch_alter_table('invoices', schema=None) as batch_op:
-        batch_op.drop_index('uq_invoices_customer_vendor_number', postgresql_where=sa.text('invoice_number IS NOT NULL'), sqlite_where=sa.text('invoice_number IS NOT NULL'))
+        batch_op.drop_index('ix_invoices_customer_vendor_number')
         batch_op.drop_index(batch_op.f('ix_invoices_upload_id'))
         batch_op.drop_index('ix_invoices_customer_vendor_date')
 

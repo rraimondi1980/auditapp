@@ -47,3 +47,89 @@ Choices made where the build prompt was silent or ambiguous. Newest at the botto
   and `Feb 1 - Feb 28` would differ. Known quirk inherited from the prompt: `[a-z]*` after a month
   stem also strips words like "marketing" or "junk". This is harmless for matching because it
   happens the same way every month.
+
+## Spec changes from the product owner
+
+- **2026-12-09: invoice numbers are not unique.** The prompt asked for a unique index on
+  `invoices (customer_id, vendor_id, invoice_number)`. It is now a plain, non-unique index
+  (`ix_invoices_customer_vendor_number`). The initial migration had not been applied to any
+  database yet (no local Postgres, no Render deploy), so it was edited in place rather than
+  followed by a new migration. The SHA-256 dedupe on `uploads (customer_id, sha256)` stays, so the
+  same file forwarded twice is still ignored. A *different* file with the same invoice number from
+  the same vendor is stored and flagged `duplicate_charge`. Test:
+  `tests/test_rules.py::test_different_file_with_same_invoice_number_is_stored_and_flagged`.
+- **2026-12-09: no double counting between ghost charges and seat jumps.** When `ghost_charge`
+  fires because billed quantity > `expected_quantity`, `dedupe()` in `app/diff/engine.py` drops the
+  `seat_jump` for that fingerprint on that invoice. Test:
+  `test_expected_quantity_ghost_suppresses_seat_jump_for_same_fingerprint`.
+  *Same principle, my extension:* a `ghost_charge` because the item was **cancelled** already
+  counts the whole line. It therefore also drops `seat_jump`, `price_increase` and `new_item` for
+  that fingerprint.
+
+## Ingest (Day 2)
+
+- **Local file storage fallback**: without AWS keys and outside production, raw files go to
+  `./var/storage` (git-ignored) instead of S3. Production always uses S3. Multi-page PDFs need S3
+  (Textract async reads from S3), so locally they fail with a clear parse error.
+- **Multi-page detection** counts `/Type /Page` objects in the PDF bytes. This avoids adding a PDF
+  library, which the "no custom PDF parser" rule discourages anyway.
+- **Textract mapping**: line `ITEM`/`QUANTITY`/`UNIT_PRICE`/`PRICE`/`PRODUCT_CODE`; summary
+  `VENDOR_NAME` (fallback `NAME`), `INVOICE_RECEIPT_ID`, `INVOICE_RECEIPT_DATE`, `TOTAL` (fallback
+  `AMOUNT_DUE`), `SUBTOTAL`, `TAX`. The billing period comes from an `OTHER` field labelled
+  "period"/"service", else from a date range in the document text. The field confidence is
+  `ValueDetection.Confidence`. Pages of an async multi-page job that share one invoice number are
+  merged into one invoice.
+- **Missing numbers on a line**: quantity defaults to 1. Unit price or total is derived from the
+  other. The math check only runs when all three were actually read. Derived values still count
+  as "missing" (50) in the line confidence.
+- **Billing interval inference**: an explicit column wins, then wording (annual/yearly/per year →
+  year; monthly/per month → month; setup/onboarding/one-time → one_time), then the period length
+  (25–35 days → month, 300–400 → year), else `unknown`. **`unknown` is treated as monthly** for
+  monthly equivalents.
+- **Spreadsheets**: one row = one line item. Rows are grouped into invoices by
+  (vendor, invoice_number, invoice_date) when those columns exist, so one export can hold several
+  months. Line confidence is 0.95 if description/quantity/unit price/total all mapped by exact
+  name, otherwise 0.80. The vendor comes from the `vendor_hint` form field when there is no vendor
+  column.
+- **Vendor resolution** also has a tiny built-in alias map (`msft`/`ms` → microsoft,
+  `intuit` → quickbooks), and a keyword guess for `category` (backup/security, else null).
+- **Paywall scope**: `/api/me` and auth are free. Upload, invoices, items, expectations,
+  forwarding address, diffs and digests need `active`/`trialing` (402 otherwise). `/api/me`
+  returns `forwarding_address: null` until paid.
+- **Inbound email** is accepted for `active`, `trialing` and `past_due` customers (so invoices keep
+  flowing while a card is fixed) and dropped with 200 for others. Attachments over 10 MB or of
+  other types are skipped silently. Bodies without attachments are stored (`text/html` or
+  `text/plain`, no parse job) with an `email_body` review item, only if the subject or body
+  mentions "invoice" or "amount due".
+- **Extra endpoints**: `GET /api/uploads` (recent files with parse status, so the portal can show
+  "processing"), `DELETE /api/expectations/{id}` (undo "I cancelled this"), and `PATCH /api/me`
+  (name, industry, digest on/off, timezone).
+- **Rate limits** are DB-backed (`rate_limit_hits`); 429 with `{"detail": ...}` when exceeded.
+- **Validation errors** (422) are flattened to a single `{"detail": "field: message"}` string to
+  match the error format.
+- **Worker**: after the first claim it keeps draining the queue and only sleeps 5 s when the queue
+  is empty. Async Textract jobs go back to `queued` with `external_job_id` set and are re-polled at
+  most every 5 s. Jobs stuck `running` for 15 minutes (crashed worker) are re-queued. A
+  `ParseError` (unreadable file) fails immediately without retries. Other errors are retried
+  3 times.
+
+## Diff engine (Day 3)
+
+- **Severities not given by the prompt**: seat_jump is high when impact ≥ $50/month, else medium.
+- **"Newer than the baseline"**: price/seat/new-item/ghost rules and the baseline update run when
+  the invoice date is **on or after** the vendor's latest `last_seen_on`, not strictly after. A
+  re-sent invoice with the same date must still be checked. Duplicate detection and renewals run
+  for older invoices too. A missing invoice date falls back to the day the file was received.
+- **Duplicate detection** compares only against invoices already `published`, so a duplicate pair
+  is flagged once (on the later invoice), even when invoices are processed in a batch. "Overlapping
+  period" means at least one day in common. With no period, the invoice date stands in and dates
+  must be equal. Monthly impact is the duplicate line's monthly equivalent (its full total for
+  one-time lines).
+- **Interval changes** (e.g. monthly → annual) compare monthly-normalized unit prices.
+- **Approved invoices**: when an admin approves a held invoice, it counts as fully confident (1.0)
+  when scoring its findings. A human has checked the read, so its findings are not all sent back
+  to review.
+- **`expected_quantity` ghost charges** apply from `effective_on` with no grace period. Cancelled
+  items get the 35-day grace from the prompt.
+- **Renewal findings** are per line. Renewal dates come from the line, then the invoice, then the
+  period end of yearly lines.

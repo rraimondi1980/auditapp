@@ -12,7 +12,6 @@ from sqlalchemy import (
     Numeric,
     Text,
     UniqueConstraint,
-    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -59,15 +58,9 @@ class Invoice(IdMixin, UpdatedMixin, Base):
     __tablename__ = "invoices"
     __table_args__ = (
         Index("ix_invoices_customer_vendor_date", "customer_id", "vendor_id", "invoice_date"),
-        Index(
-            "uq_invoices_customer_vendor_number",
-            "customer_id",
-            "vendor_id",
-            "invoice_number",
-            unique=True,
-            postgresql_where=text("invoice_number IS NOT NULL"),
-            sqlite_where=text("invoice_number IS NOT NULL"),
-        ),
+        # Deliberately NOT unique (spec change, see DECISIONS.md): a different file with the same
+        # invoice number from the same vendor is stored and flagged as duplicate_charge.
+        Index("ix_invoices_customer_vendor_number", "customer_id", "vendor_id", "invoice_number"),
     )
 
     customer_id: Mapped[uuid.UUID] = mapped_column(
