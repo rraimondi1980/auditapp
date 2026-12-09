@@ -1,7 +1,7 @@
 {% extends "_layout.html.j2" %}
-{% set title = "Your InvoiceDrift sign-in link" %}
+{% set title = "Your " ~ app_name ~ " sign-in link" %}
 {% block body %}
-<p style="margin:0 0 16px;">Click the button to sign in to InvoiceDrift. The link works once and expires in 15 minutes.</p>
+<p style="margin:0 0 16px;">Click the button to sign in to {{ app_name }}. The link works once and expires in 15 minutes.</p>
 <p style="margin:0 0 24px;"><a href="{{ link }}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:600;">Sign in</a></p>
 <p style="margin:0;font-size:13px;color:#6b7280;">If you didn't ask for this, you can ignore this email.</p>
 {% endblock %}

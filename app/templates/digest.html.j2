@@ -1,11 +1,11 @@
 {% extends "_layout.html.j2" %}
-{% set title = "Your weekly InvoiceDrift digest" %}
+{% set title = "Your weekly " ~ app_name ~ " digest" %}
 {% block body %}
 {% if content.count == 0 %}
 <p style="margin:0 0 12px;font-size:18px;font-weight:700;">All clear this week.</p>
 <p style="margin:0 0 16px;">We checked the invoices that arrived this week and found nothing that changed in a way worth your attention.</p>
 {% else %}
-<p style="margin:0 0 20px;font-size:18px;font-weight:700;line-height:1.35;">InvoiceDrift found {{ fmt(content.total_monthly_cents) }}/month ({{ fmt(content.total_annual_cents) }}/year) in changes this week.</p>
+<p style="margin:0 0 20px;font-size:18px;font-weight:700;line-height:1.35;">{{ app_name }} found {{ fmt(content.total_monthly_cents) }}/month ({{ fmt(content.total_annual_cents) }}/year) in changes this week.</p>
 {% for heading, items in content.sections %}
 <h2 style="margin:24px 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:#0f5132;">{{ heading }}</h2>
 {% for it in items %}

@@ -8,6 +8,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     ENV: str = "development"
+    # Brand: the product name and domain customers see. Change these two to rename the product;
+    # the sender, forwarding and support addresses below follow APP_DOMAIN unless set.
+    APP_NAME: str = "InvoiceDrift"
+    APP_DOMAIN: str = "invoicedrift.com"
+    SUPPORT_EMAIL: str = ""  # default: support@<APP_DOMAIN>
     APP_BASE_URL: str = "http://localhost:8000"
     DATABASE_URL: str = "postgresql+psycopg://localhost/invoicedrift"
     JWT_SECRET: str = "change-me"
@@ -25,10 +30,10 @@ class Settings(BaseSettings):
     STRIPE_WEBHOOK_SECRET: str = ""
 
     POSTMARK_SERVER_TOKEN: str = ""
-    POSTMARK_FROM_EMAIL: str = "digest@invoicedrift.com"
+    POSTMARK_FROM_EMAIL: str = ""  # default: "<APP_NAME> <digest@<APP_DOMAIN>>"
     POSTMARK_INBOUND_USER: str = "postmark"
     POSTMARK_INBOUND_PASSWORD: str = "change-me"
-    INBOUND_DOMAIN: str = "inbound.invoicedrift.com"
+    INBOUND_DOMAIN: str = ""  # default: inbound.<APP_DOMAIN>
 
     ADMIN_EMAILS: str = ""
     SENTRY_DSN: str = ""
@@ -42,6 +47,25 @@ class Settings(BaseSettings):
         if v.startswith("postgresql://"):
             v = "postgresql+psycopg://" + v[len("postgresql://") :]
         return v
+
+    @model_validator(mode="after")
+    def _brand_defaults(self) -> "Settings":
+        domain = self.APP_DOMAIN.strip().lower()
+        self.SUPPORT_EMAIL = self.SUPPORT_EMAIL or f"support@{domain}"
+        self.POSTMARK_FROM_EMAIL = self.POSTMARK_FROM_EMAIL or f"{self.APP_NAME} <digest@{domain}>"
+        self.INBOUND_DOMAIN = self.INBOUND_DOMAIN or f"inbound.{domain}"
+        return self
+
+    def aws_kwargs(self) -> dict:
+        """Credentials for boto3 clients. Values from .env never reach os.environ, so pass them;
+        empty values fall back to boto3's own lookup (env vars, instance roles)."""
+        kw: dict = {"region_name": self.AWS_REGION}
+        if self.AWS_ACCESS_KEY_ID and self.AWS_SECRET_ACCESS_KEY:
+            kw.update(
+                aws_access_key_id=self.AWS_ACCESS_KEY_ID,
+                aws_secret_access_key=self.AWS_SECRET_ACCESS_KEY,
+            )
+        return kw
 
     @model_validator(mode="after")
     def _no_placeholder_secrets_in_production(self) -> "Settings":

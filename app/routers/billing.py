@@ -156,9 +156,9 @@ def _on_payment_failed(db: Session, obj: dict) -> None:
     try:
         send_email(
             customer.email,
-            "Your InvoiceDrift payment failed",
+            f"Your {settings.APP_NAME} payment failed",
             render("payment_failed.html.j2", link=link),
-            "We couldn't charge your card for InvoiceDrift ($75.00/month).\n"
+            f"We couldn't charge your card for {settings.APP_NAME} ($75.00/month).\n"
             f"Update your card in the billing portal: {link}\n",
             tag="payment_failed",
         )
@@ -211,3 +211,27 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
     # and Stripe retries.
     db.commit()
     return {"ok": True}
+
+
+def cancel_stripe_customer(stripe_customer_id: str) -> None:
+    """Delete the Stripe customer when an account is deleted. Stripe cancels its subscriptions
+    immediately (no further charges, no refund for the current period) and removes saved cards;
+    Stripe keeps its own payment records as the law requires. Raises HTTPException (and the
+    caller deletes nothing) if Stripe can't be reached."""
+    client = _stripe_client()
+    try:
+        client.v1.customers.delete(stripe_customer_id)
+    except stripe.InvalidRequestError as exc:
+        if getattr(exc, "code", None) == "resource_missing":
+            return  # already gone at Stripe
+        log.exception("Stripe customer delete failed for %s", stripe_customer_id)
+        raise HTTPException(502, _CANCEL_FAILED) from exc
+    except stripe.StripeError as exc:
+        log.exception("Stripe customer delete failed for %s", stripe_customer_id)
+        raise HTTPException(502, _CANCEL_FAILED) from exc
+
+
+_CANCEL_FAILED = (
+    "We couldn't cancel your subscription with our payment provider, so nothing was deleted. "
+    "Please try again in a few minutes."
+)

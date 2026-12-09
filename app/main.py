@@ -4,8 +4,8 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 
+from app.branding import BrandedStaticFiles
 from app.config import settings
 from app.routers import (
     admin,
@@ -32,7 +32,7 @@ if settings.SENTRY_DSN:
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
-app = FastAPI(title="InvoiceDrift", docs_url=None if settings.is_production else "/api/docs")
+app = FastAPI(title=settings.APP_NAME, docs_url=None if settings.is_production else "/api/docs")
 
 
 @app.exception_handler(RequestValidationError)
@@ -64,4 +64,4 @@ for module in (auth, billing, forwarding, inbound, invoices, diffs, digests, aud
 
 # Static frontend is mounted last so /api routes take precedence.
 if FRONTEND_DIR.is_dir():
-    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+    app.mount("/", BrandedStaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

@@ -11,3 +11,4 @@
 - 2026-12-09: local SQLite preview + demo seed, admin 'open original file', worker retry and Textract async tests, Stripe setup and secrets scripts. 104 tests green.
 - 2026-12-09: new "Ledger" site design applied to every page (owner's styles.css and index.html; app pages restyled, JS hooks kept). 104 tests green.
 - 2026-12-09 (owner decision): MSP landing page removed; the site is vertical-neutral throughout.
+- 2026-12-09: name/domain in settings (APP_NAME, APP_DOMAIN), account deletion (DELETE /api/me + dashboard), privacy policy and terms pages, 'your data' section, AWS setup script for CloudShell. 136 tests green.

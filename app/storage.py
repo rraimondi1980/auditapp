@@ -20,7 +20,7 @@ def use_s3() -> bool:
 def _s3():
     import boto3
 
-    return boto3.client("s3", region_name=settings.AWS_REGION)
+    return boto3.client("s3", **settings.aws_kwargs())
 
 
 def raw_key(customer_id, sha256: str, filename: str) -> str:

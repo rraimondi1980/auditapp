@@ -91,7 +91,12 @@ def get_sender() -> EmailSender:
 
 
 def render(template: str, **ctx) -> str:
-    return TEMPLATES.get_template(template).render(app_base_url=settings.APP_BASE_URL, **ctx)
+    return TEMPLATES.get_template(template).render(
+        app_base_url=settings.APP_BASE_URL,
+        app_name=settings.APP_NAME,
+        support_email=settings.SUPPORT_EMAIL,
+        **ctx,
+    )
 
 
 def send_email(to: str, subject: str, html: str, text: str, tag: str | None = None) -> str:

@@ -108,10 +108,12 @@ def should_send(finding_count: int, invoices_this_week: int) -> bool:
 
 def subject_for(content: DigestContent) -> str:
     if content.count == 0:
-        return "InvoiceDrift: all clear this week"
+        return f"{settings.APP_NAME}: all clear this week"
     if content.total_monthly_cents > 0:
-        return f"InvoiceDrift found {fmt_usd(content.total_monthly_cents)}/month in changes"
-    return f"InvoiceDrift: {content.count} change{'s' if content.count != 1 else ''} this week"
+        return f"{settings.APP_NAME} found {fmt_usd(content.total_monthly_cents)}/month in changes"
+    return (
+        f"{settings.APP_NAME}: {content.count} change{'s' if content.count != 1 else ''} this week"
+    )
 
 
 # --- unsubscribe tokens ---------------------------------------------------------------------

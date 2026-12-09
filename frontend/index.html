@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InvoiceDrift: find the charges you shouldn't be paying</title>
-<meta name="description" content="Forward your vendor invoices. InvoiceDrift catches seats you no longer use, quiet price hikes, duplicate charges and surprise renewals. Start with a free audit.">
+<meta name="application-name" content="{{APP_NAME}}">
+<title>{{APP_NAME}}: find the charges you shouldn't be paying</title>
+<meta name="description" content="Forward your vendor invoices. {{APP_NAME}} catches seats you no longer use, quiet price hikes, duplicate charges and surprise renewals. Start with a free audit.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=2">
+<link rel="stylesheet" href="/styles.css?v=3">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -18,7 +19,7 @@
   <div class="container site-header__inner">
     <a class="brand" href="/">
       <svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect width="30" height="30" rx="7" fill="#0E1A2B"/><path d="M8.5 10h13M8.5 15h9.5M8.5 20h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="20.5" cy="20" r="2.4" fill="#FF6B5E"/></svg>
-      <span class="brand__name">InvoiceDrift</span>
+      <span class="brand__name">{{APP_NAME}}</span>
     </a>
     <nav class="nav" aria-label="Main">
       <a class="nav__link" href="#how">How it works</a>
@@ -56,7 +57,7 @@
                 </div>
                 <button type="submit" class="btn--lg">Start free audit</button>
               </div>
-              <p class="form-note">We email you the result. One email, no spam.</p>
+              <p class="form-note">We email you the result. One email, no spam. If you don't subscribe, we delete your files after 30 days. <a href="/privacy.html">Privacy policy</a></p>
             </form>
           </div>
         </div>
@@ -142,7 +143,7 @@
           <span class="step__num" aria-hidden="true">01</span>
           <h3 class="step__title">Forward your invoices</h3>
           <p class="step__text">Every account gets a private forwarding address. Forward vendor invoice emails, or upload PDFs and spreadsheets.</p>
-          <p class="address-chip"><span>invoices+k3j9x2m4p7qa</span><span>@inbound.invoicedrift.com</span></p>
+          <p class="address-chip"><span>invoices+k3j9x2m4p7qa</span><span>@{{INBOUND_DOMAIN}}</span></p>
         </li>
         <li class="step">
           <span class="step__num" aria-hidden="true">02</span>
@@ -221,6 +222,7 @@
           <li>A private forwarding address</li>
           <li>Every invoice read line by line</li>
           <li>A weekly digest of what changed</li>
+          <li>Delete your account and all your data any time</li>
         </ul>
         <a class="btn btn--lg" id="signup-link" href="/signup.html">Get started</a>
       </div>
@@ -235,6 +237,30 @@
         </div>
         <p class="result-card__fine">Details of each finding are shown after you subscribe.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="your-data" aria-labelledby="data-title">
+    <div class="container">
+      <h2 class="section__title" id="data-title">Your invoices stay yours</h2>
+      <ul class="catch-grid">
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+          <h3 class="catch__title">Used only to check your bills</h3>
+          <p class="catch__text">We read your invoices to find overcharges, and nothing else. We never sell them, share them with your vendors or use them for advertising.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5M13.5 11v5"/></svg>
+          <h3 class="catch__title">Delete everything, any time</h3>
+          <p class="catch__text">One button on your dashboard deletes your account, your invoices and the original files for good. Any subscription stops at the same moment.</p>
+        </li>
+        <li class="catch">
+          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          <h3 class="catch__title">Free audit files expire</h3>
+          <p class="catch__text">Run the free audit and decide not to subscribe? We delete your files, results and email address after 30 days.</p>
+        </li>
+      </ul>
+      <p class="trust-link">Read our <a href="/privacy.html">privacy policy</a> for the details.</p>
     </div>
   </section>
 
@@ -262,18 +288,20 @@
 <footer class="site-footer">
   <div class="container site-footer__inner">
     <div>
-      <a class="brand" href="/"><span class="brand__name">InvoiceDrift</span></a>
+      <a class="brand" href="/"><span class="brand__name">{{APP_NAME}}</span></a>
       <p class="site-footer__tagline">Invoice checks for businesses and households billed per seat, device or license.</p>
     </div>
     <nav class="footer-nav" aria-label="Footer">
       <a href="#how">How it works</a>
       <a href="#pricing">Pricing</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
       <a href="/signup.html">Sign in</a>
     </nav>
   </div>
 </footer>
 
-<script src="/app.js?v=2"></script>
+<script src="/app.js?v=3"></script>
 <script>
 (function () {
   var seg = ID.segment();

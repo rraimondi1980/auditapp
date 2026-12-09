@@ -1,4 +1,4 @@
-/* InvoiceDrift: shared helpers for every page. Plain JS, no build step. */
+/* Shared helpers for every page. Plain JS, no build step. */
 (function () {
   "use strict";
 
@@ -80,6 +80,12 @@
     el.classList.remove("hidden");
   }
 
+  /** Product name, filled into each page's <meta name="application-name"> by the server. */
+  function brandName() {
+    var m = document.querySelector('meta[name="application-name"]');
+    return (m && m.content) || "";
+  }
+
   var LOGO =
     '<svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">' +
     '<rect width="30" height="30" rx="7" fill="#0E1A2B"/>' +
@@ -120,12 +126,22 @@
     header.className = "site-header";
     header.innerHTML =
       '<div class="container site-header__inner">' +
-      '<a class="brand" href="/dashboard.html">' + LOGO + '<span class="brand__name">InvoiceDrift</span></a>' +
+      '<a class="brand" href="/dashboard.html">' + LOGO + '<span class="brand__name">' + esc(brandName()) + '</span></a>' +
       '<nav class="nav" aria-label="Main">' + nav +
       '<span class="site-header__user"><span class="small">' + esc(me.email) + '</span>' +
       '<button class="btn--secondary btn--sm" id="signout">Sign out</button></span></nav></div>';
     var skip = $(".skip-link");
     if (skip) skip.after(header); else document.body.prepend(header);
+    var main = $("main");
+    if (main && !$(".site-footer")) {
+      var footer = document.createElement("footer");
+      footer.className = "site-footer";
+      footer.innerHTML =
+        '<div class="container site-footer__inner"><span class="small">' + esc(brandName()) + "</span>" +
+        '<nav class="footer-nav" aria-label="Footer"><a href="/privacy.html">Privacy</a>' +
+        '<a href="/terms.html">Terms</a></nav></div>';
+      main.after(footer);
+    }
     $("#signout").addEventListener("click", function () { setToken(null); location.href = "/"; });
     if (opts.requirePaid && !(me.subscription_status === "active" || me.subscription_status === "trialing")) {
       location.href = "/dashboard.html";

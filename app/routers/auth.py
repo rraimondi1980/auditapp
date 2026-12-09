@@ -1,18 +1,20 @@
 import logging
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.accounts import alias_address, get_or_create_alias
 from app.config import settings
 from app.db import get_db
+from app.deletion import delete_account
 from app.email.sender import EmailError, render, send_email
 from app.models import Customer, EmailEvent, MagicLink
 from app.models.base import utcnow
+from app.routers.billing import cancel_stripe_customer
 from app.schemas.out import customer_out
-from app.schemas.requests import CustomerUpdateIn, MagicLinkIn, VerifyIn
+from app.schemas.requests import CustomerUpdateIn, DeleteAccountIn, MagicLinkIn, VerifyIn
 from app.security import (
     MAGIC_LINK_TTL,
     client_ip,
@@ -51,9 +53,9 @@ def request_magic_link(body: MagicLinkIn, request: Request, db: Session = Depend
     try:
         msg_id = send_email(
             customer.email,
-            "Your InvoiceDrift sign-in link",
+            f"Your {settings.APP_NAME} sign-in link",
             render("magic_link.html.j2", link=link),
-            f"Sign in to InvoiceDrift (link valid 15 minutes, single use):\n{link}\n",
+            f"Sign in to {settings.APP_NAME} (link valid 15 minutes, single use):\n{link}\n",
             tag="magic_link",
         )
         db.add(
@@ -128,3 +130,18 @@ def update_me(
             setattr(customer, field, value)
     db.commit()
     return customer_out(customer, _address_if_paid(db, customer))
+
+
+@router.delete("/me", status_code=204)
+def delete_me(
+    body: DeleteAccountIn,
+    customer: Customer = Depends(current_customer),
+    db: Session = Depends(get_db),
+):
+    """Delete the account and all its data. The customer types their email to confirm.
+    Any subscription is cancelled at Stripe first; if that fails, nothing is deleted."""
+    if body.confirm_email.strip().lower() != customer.email.lower():
+        raise HTTPException(400, "Type your account's email address exactly to confirm")
+    result = delete_account(db, customer, cancel_billing=cancel_stripe_customer)
+    log.info("account deleted: %s", result)
+    return Response(status_code=204)

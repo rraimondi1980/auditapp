@@ -1,12 +1,13 @@
-"""Create the Stripe objects InvoiceDrift needs. Safe to re-run (it reuses what exists).
+"""Create the Stripe objects the app needs. Safe to re-run (it reuses what exists).
 
     STRIPE_SECRET_KEY=sk_test_... python -m scripts.stripe_setup \\
         --webhook-url https://<render-host>/api/stripe/webhook \\
         --return-url https://<render-host>/dashboard.html
 
 Creates or reuses:
-  - Product "InvoiceDrift" + one recurring monthly Price of $75.00 USD
-    (lookup key invoicedrift_monthly_usd_75)
+  - Product named APP_NAME + one recurring monthly Price of $75.00 USD
+    (lookup key invoicedrift_monthly_usd_75: an internal id that stays the same after a rename;
+    rename the Product in the Stripe dashboard if the name changes later)
   - A webhook endpoint for the four events the app handles
   - A Customer Portal configuration (update card, cancel at period end, invoice history)
 Then prints STRIPE_PRICE_ID and STRIPE_WEBHOOK_SECRET to paste into Render.
@@ -18,6 +19,8 @@ import os
 import sys
 
 import stripe
+
+from app.config import settings
 
 LOOKUP_KEY = "invoicedrift_monthly_usd_75"
 PRICE_CENTS = 7500
@@ -34,7 +37,7 @@ def ensure_price(client) -> str:
     if existing.data:
         return existing.data[0].id
     product = client.v1.products.create(
-        params={"name": "InvoiceDrift", "description": "Invoice drift and ghost billing checks"}
+        params={"name": settings.APP_NAME, "description": "Invoice drift and ghost billing checks"}
     )
     price = client.v1.prices.create(
         params={
@@ -43,7 +46,7 @@ def ensure_price(client) -> str:
             "unit_amount": PRICE_CENTS,
             "recurring": {"interval": "month"},
             "lookup_key": LOOKUP_KEY,
-            "nickname": "InvoiceDrift monthly",
+            "nickname": f"{settings.APP_NAME} monthly",
         }
     )
     return price.id
@@ -58,7 +61,7 @@ def ensure_webhook(client, url: str) -> str | None:
                 client.v1.webhook_endpoints.update(ep.id, params={"enabled_events": EVENTS})
             return None
     ep = client.v1.webhook_endpoints.create(
-        params={"url": url, "enabled_events": EVENTS, "description": "InvoiceDrift"}
+        params={"url": url, "enabled_events": EVENTS, "description": settings.APP_NAME}
     )
     return ep.secret
 
@@ -69,7 +72,7 @@ def ensure_portal(client, return_url: str) -> str:
         return configs[0].id
     cfg = client.v1.billing_portal.configurations.create(
         params={
-            "business_profile": {"headline": "Manage your InvoiceDrift subscription"},
+            "business_profile": {"headline": f"Manage your {settings.APP_NAME} subscription"},
             "default_return_url": return_url,
             "features": {
                 "payment_method_update": {"enabled": True},
@@ -82,7 +85,7 @@ def ensure_portal(client, return_url: str) -> str:
 
 
 def main(argv=None) -> None:
-    parser = argparse.ArgumentParser(description="Create InvoiceDrift's Stripe objects.")
+    parser = argparse.ArgumentParser(description="Create the app's Stripe objects.")
     parser.add_argument("--webhook-url", required=True)
     parser.add_argument("--return-url", required=True)
     args = parser.parse_args(argv)

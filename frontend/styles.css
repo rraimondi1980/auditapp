@@ -1,4 +1,4 @@
-/* InvoiceDrift: styles.css
+/* styles.css
    Look: "Ledger". Navy text on white, serif headings (Newsreader), Public Sans
    for body text, DM Mono for money and codes. Red is the accent and marks
    findings: money a customer may be losing.
@@ -777,3 +777,17 @@ details summary { cursor: pointer; }
 .table tr.lines > td { padding: 16px; background: var(--bg-alt); }
 .table tr.lines .table { background: #FFFFFF; border: 1px solid var(--line); }
 .table td.mono { font-size: 13px; white-space: nowrap; }
+
+/* Long-form pages (privacy policy, terms) */
+.prose { max-width: 720px; }
+.prose h2 { margin: 40px 0 12px; font-size: 26px; }
+.prose h3 { margin: 24px 0 8px; font-size: 19px; }
+.prose p, .prose ul { margin: 0 0 14px; color: var(--text); line-height: 1.7; }
+.prose ul { padding-left: 22px; }
+.prose li + li { margin-top: 6px; }
+.prose .page-head__sub { margin-top: 8px; }
+
+/* "Your data" points on the landing page, and the delete-account panel */
+.trust-link { margin-top: 24px; font-size: 15px; }
+.panel--danger { border-color: #F3C4BF; }
+.panel--danger .panel__head { background: var(--flag-bg); }

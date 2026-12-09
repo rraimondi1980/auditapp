@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free invoice audit · InvoiceDrift</title>
+<meta name="application-name" content="{{APP_NAME}}">
+<title>Free invoice audit · {{APP_NAME}}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=2">
+<link rel="stylesheet" href="/styles.css?v=3">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -16,7 +17,7 @@
   <div class="container site-header__inner">
     <a class="brand" href="/">
       <svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect width="30" height="30" rx="7" fill="#0E1A2B"/><path d="M8.5 10h13M8.5 15h9.5M8.5 20h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="20.5" cy="20" r="2.4" fill="#FF6B5E"/></svg>
-      <span class="brand__name">InvoiceDrift</span>
+      <span class="brand__name">{{APP_NAME}}</span>
     </a>
   </div>
 </header>
@@ -44,6 +45,7 @@
         <span class="small">or click to choose files</span>
         <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.csv,.xlsx" class="hidden">
       </label>
+      <p class="small">Your files are used only for this audit. If you don't subscribe, we delete them, your results and your email address after 30 days. By uploading you agree to our <a href="/terms.html">terms of service</a> and <a href="/privacy.html">privacy policy</a>.</p>
       <div class="panel hidden" id="file-panel">
         <div class="table-wrap"><table id="file-table" class="table"><thead><tr><th>File</th><th>Status</th></tr></thead><tbody></tbody></table></div>
       </div>
@@ -60,15 +62,29 @@
         <div id="spend"></div>
         <hr class="result-card__rule">
         <div class="result-card__finding" id="overpay"></div>
-        <p class="result-card__caption">Vendor bills tend to creep up quietly. InvoiceDrift checks every invoice so this number doesn't.</p>
+        <p class="result-card__caption">Vendor bills tend to creep up quietly. {{APP_NAME}} checks every invoice so this number doesn't.</p>
         <p class="result-card__fine" id="counts"></p>
         <a class="btn btn--lg btn--light" id="cta" href="/signup.html">See the details: $75/month</a>
       </div>
     </section>
   </div>
 </main>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <a class="brand" href="/"><span class="brand__name">{{APP_NAME}}</span></a>
+      <p class="site-footer__tagline">Invoice checks for businesses and households billed per seat, device or license.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/signup.html">Sign in</a>
+    </nav>
+  </div>
+</footer>
 
-<script src="/app.js?v=2"></script>
+<script src="/app.js?v=3"></script>
 <script>
 (function () {
   var token = ID.param("t");

@@ -31,7 +31,7 @@ def pdf_page_count(data: bytes) -> int:
 def _client():
     import boto3
 
-    return boto3.client("textract", region_name=settings.AWS_REGION)
+    return boto3.client("textract", **settings.aws_kwargs())
 
 
 class TextractParser(InvoiceParser):

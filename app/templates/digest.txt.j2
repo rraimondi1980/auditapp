@@ -1,7 +1,7 @@
 {% autoescape false %}{% if content.count == 0 -%}
 All clear this week. We checked the invoices that arrived this week and found nothing worth your attention.
 {%- else -%}
-InvoiceDrift found {{ fmt(content.total_monthly_cents) }}/month ({{ fmt(content.total_annual_cents) }}/year) in changes this week.
+{{ app_name }} found {{ fmt(content.total_monthly_cents) }}/month ({{ fmt(content.total_annual_cents) }}/year) in changes this week.
 {% for heading, items in content.sections %}
 == {{ heading }} ==
 {% for it in items -%}

@@ -40,10 +40,14 @@ log = logging.getLogger(__name__)
 MAX_AUDIT_FILES = 12
 AUDIT_RETENTION = timedelta(days=30)
 HEADLINE_FLAGS = ("duplicate_charge", "price_increase")
-COPY_CREEP = (
-    "Vendor bills tend to creep up quietly. InvoiceDrift checks every invoice so this number "
-    "doesn't."
-)
+
+
+def copy_creep() -> str:
+    return (
+        "Vendor bills tend to creep up quietly. "
+        f"{settings.APP_NAME} checks every invoice so this number doesn't."
+    )
+
 
 # Every table that hangs off customer_id and must move with a converted audit.
 _OWNED = (Vendor, Upload, Invoice, LineItem, Baseline, Expectation, Diff, ReviewItem)
@@ -203,15 +207,17 @@ def email_result(db: Session, lead: AuditLead) -> None:
         spend=spend_lines(p["recurring_monthly_cents"], p["vendor_count"]),
         overpayment=overpayment_line(p["overpayment_cents"] or 0, currency),
         has_overpayment=(p["overpayment_cents"] or 0) > 0,
-        creep=COPY_CREEP,
+        creep=copy_creep(),
         counts=p["counts"],
         signup_url=f"{settings.APP_BASE_URL}/signup.html?email={quote(lead.email)}",
     )
-    text = "\n".join([*ctx["spend"], "", ctx["overpayment"], "", COPY_CREEP, "", ctx["signup_url"]])
+    text = "\n".join(
+        [*ctx["spend"], "", ctx["overpayment"], "", ctx["creep"], "", ctx["signup_url"]]
+    )
     try:
         msg_id = send_email(
             lead.email,
-            "Your InvoiceDrift audit result",
+            f"Your {settings.APP_NAME} audit result",
             render("audit_result.html.j2", **ctx),
             text,
             tag="audit_result",

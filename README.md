@@ -105,7 +105,7 @@ pytest -q
 ## External setup checklist
 
 1. **Stripe**
-   1. Create the Product **"InvoiceDrift"** with one recurring **monthly Price of $75.00 USD**.
+   1. Create a Product named `APP_NAME` with one recurring **monthly Price of $75.00 USD**.
       Put its id in `STRIPE_PRICE_ID`. `python -m scripts.stripe_setup` does steps 1–3 for you.
    2. Add a webhook endpoint at `https://<your-host>/api/stripe/webhook` with these four events:
       `checkout.session.completed`, `customer.subscription.updated`,
@@ -116,34 +116,31 @@ pytest -q
    4. Start in test mode. When you go live, swap `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` and
       `STRIPE_WEBHOOK_SECRET` for their live-mode values.
 2. **Postmark**
-   1. Verify the sender domain (`invoicedrift.com`: DKIM + Return-Path) and set
-      `POSTMARK_FROM_EMAIL`.
-   2. Create an **inbound stream**. Set the MX record for `inbound.invoicedrift.com` to
+   1. Verify the sender domain (`APP_DOMAIN`: DKIM + Return-Path). The sender defaults to
+      `digest@<APP_DOMAIN>`; set `POSTMARK_FROM_EMAIL` only to use another address.
+   2. Create an **inbound stream**. Set the MX record for `inbound.<APP_DOMAIN>` to
       `inbound.postmarkapp.com` (priority 10).
    3. Set the inbound webhook URL to
       `https://postmark:<POSTMARK_INBOUND_PASSWORD>@<render-host>/api/inbound/postmark`.
    4. Put the outbound server token in `POSTMARK_SERVER_TOKEN`.
    5. Test it: forward an invoice PDF to the address shown on your dashboard. It should appear on
       the Invoices page within a few minutes.
-3. **AWS**
-   1. Create an S3 bucket (for example `invoicedrift-uploads`) in `AWS_REGION`. Block all public
-      access. Raw files go under `raw/`.
-   2. Create an IAM user limited to that bucket plus Textract:
-
-      ```json
-      {
-        "Version": "2012-10-17",
-        "Statement": [
-          {"Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
-           "Resource": "arn:aws:s3:::invoicedrift-uploads/*"},
-          {"Effect": "Allow", "Action": ["textract:AnalyzeExpense",
-            "textract:StartExpenseAnalysis", "textract:GetExpenseAnalysis"], "Resource": "*"}
-        ]
-      }
-      ```
-
-   3. Textract's async API reads multi-page PDFs straight from the bucket. Keep the bucket in the
-      same region as `AWS_REGION`.
+3. **AWS** (`scripts/aws_setup.py` does all of this; about 2 minutes)
+   1. Sign in to the AWS console, set the region (top right) to **US East (N. Virginia)**, and
+      open **CloudShell** (the terminal icon in the top bar).
+   2. **Actions → Upload file**, choose `scripts/aws_setup.py`, then run
+      `python3 aws_setup.py --budget-email you@example.com`.
+   3. It creates or reuses:
+      - a private S3 bucket (public access blocked, encrypted, HTTPS only; raw files go under
+        `raw/`, and Textract's async API reads multi-page PDFs from it, so it stays in
+        `AWS_REGION`);
+      - an IAM user `invoice-app` limited to that bucket (put/get/delete objects) plus the three
+        Textract expense APIs, with an access key;
+      - a $5/month cost budget that emails you;
+      - an **AI services opt-out** policy (via AWS Organizations) so AWS doesn't use invoice
+        content to improve its services. The privacy policy says this, so don't skip it.
+   4. Paste the printed `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` and
+      `S3_BUCKET` into `invoicedrift-secrets` (and your local `.env` to test PDFs locally).
 4. **Render**
    1. Push this repo to GitHub, then in Render choose **New → Blueprint** and pick the repo. That
       creates `invoicedrift-db`, `invoicedrift-web`, `invoicedrift-worker` and both cron jobs from
@@ -160,6 +157,7 @@ pytest -q
 | Command | What it does |
 | --- | --- |
 | `python -m scripts.seed_demo [--reset] [--login]` | Demo account with 3 months of invoices (see "Local preview"). |
+| `python3 aws_setup.py --budget-email you@example.com` (in AWS CloudShell) | Creates or reuses the S3 bucket, the app's IAM user and key, a cost budget and the AI services opt-out, then prints the AWS variables. See "External setup checklist". |
 | `python -m scripts.gen_secrets` | Prints fresh `JWT_SECRET` and `POSTMARK_INBOUND_PASSWORD` values (hex, safe inside the webhook URL). |
 | `STRIPE_SECRET_KEY=sk_test_... python -m scripts.stripe_setup --webhook-url https://<host>/api/stripe/webhook --return-url https://<host>/dashboard.html` | Creates or reuses the Stripe Product, the $75/month Price, the webhook (4 events) and a Customer Portal configuration, then prints `STRIPE_PRICE_ID` / `STRIPE_WEBHOOK_SECRET`. Run once in test mode and once in live mode. |
 
@@ -168,25 +166,48 @@ pytest -q
 | Variable | Required | Example / default | What it does |
 | --- | --- | --- | --- |
 | `ENV` | yes | `development` / `production` | `production` hides `/api/docs`, requires real secrets, forces S3 + Postmark. |
+| `APP_NAME` | no | `InvoiceDrift` | The product name on every page, email and the Stripe product. See "Renaming the product". |
+| `APP_DOMAIN` | no | `invoicedrift.com` | The product's domain. Sender, forwarding and support addresses follow it unless set. |
+| `SUPPORT_EMAIL` | no | `support@<APP_DOMAIN>` | Contact address shown in the privacy policy and terms. The mailbox must exist. |
 | `APP_BASE_URL` | yes | `http://localhost:8000` | Public URL used in emails (sign-in links, digest links, Stripe return URLs). |
 | `DATABASE_URL` | yes | `postgresql+psycopg://localhost/invoicedrift` | Postgres connection. `postgres://` URLs from Render are rewritten to psycopg 3 automatically. |
 | `JWT_SECRET` | yes | `change-me` | Signs session JWTs (HS256, 30 days), unsubscribe links and IP hashes. Must not be `change-me` in production. |
 | `AWS_ACCESS_KEY_ID` | prod | | IAM user for S3 + Textract. Without it (and outside production), files are stored locally. |
 | `AWS_SECRET_ACCESS_KEY` | prod | | Secret for the IAM user above. |
 | `AWS_REGION` | prod | `us-east-1` | Region of the bucket and Textract. |
-| `S3_BUCKET` | prod | `invoicedrift-uploads` | Bucket for raw files (`raw/` prefix), also read by Textract. |
+| `S3_BUCKET` | prod | from `aws_setup.py` | Bucket for raw files (`raw/` prefix), also read by Textract. |
 | `PARSER_BACKEND` | no | `textract` | `textract` (default), `mindee` (stub) or `veryfi` (not implemented). |
 | `MINDEE_API_KEY` | no | | Only for the Mindee parser, once implemented. |
 | `STRIPE_SECRET_KEY` | prod | `sk_test_...` | Stripe API key for Checkout and the Customer Portal. |
 | `STRIPE_PRICE_ID` | prod | `price_...` | The single $75.00 USD monthly price. |
 | `STRIPE_WEBHOOK_SECRET` | prod | `whsec_...` | Verifies `/api/stripe/webhook` signatures. |
 | `POSTMARK_SERVER_TOKEN` | prod | | Outbound email. Without it (outside production), emails are logged instead. |
-| `POSTMARK_FROM_EMAIL` | yes | `digest@invoicedrift.com` | Sender address (must be on a verified Postmark domain). |
+| `POSTMARK_FROM_EMAIL` | no | `<APP_NAME> <digest@<APP_DOMAIN>>` | Sender (must be on a verified Postmark domain). |
 | `POSTMARK_INBOUND_USER` | yes | `postmark` | HTTP Basic user that Postmark sends to the inbound webhook. |
 | `POSTMARK_INBOUND_PASSWORD` | yes | `change-me` | HTTP Basic password for the inbound webhook. Must not be `change-me` in production. |
-| `INBOUND_DOMAIN` | yes | `inbound.invoicedrift.com` | Domain of forwarding addresses: `invoices+<token>@<INBOUND_DOMAIN>`. |
+| `INBOUND_DOMAIN` | no | `inbound.<APP_DOMAIN>` | Domain of forwarding addresses: `invoices+<token>@<INBOUND_DOMAIN>`. |
 | `ADMIN_EMAILS` | no | `you@example.com` | Comma-separated. These accounts get `is_admin` (review queue) when they sign in. |
 | `SENTRY_DSN` | no | | Error reporting, used if `sentry-sdk` is installed. Errors always go to the logs. |
+
+## Renaming the product
+
+The name and domain customers see come from two settings, `APP_NAME` and `APP_DOMAIN`. Pages use
+`{{APP_NAME}}`, `{{APP_DOMAIN}}`, `{{INBOUND_DOMAIN}}` and `{{SUPPORT_EMAIL}}` tokens that the
+server fills in (`app/branding.py`); emails and the Stripe script read the settings. A test fails
+if the old name is typed into a page, template or module again.
+
+To rename:
+1. In Render's `invoicedrift-secrets`, set `APP_NAME` and `APP_DOMAIN`, then redeploy the web and
+   worker services.
+2. Set up Postmark for the new domain (sender DKIM/Return-Path, MX for `inbound.<APP_DOMAIN>`) and
+   create the `SUPPORT_EMAIL` mailbox.
+3. Rename the Product in the Stripe dashboard (the price and its lookup key stay the same).
+4. Customers' forwarding addresses switch to the new domain at once. Keep the old inbound domain's
+   MX record pointing at Postmark for a while, or tell customers to update their forwarding rules.
+5. Point the custom domain at `invoicedrift-web` and update `APP_BASE_URL`.
+
+Internal names (Render service names, the database name, browser storage keys such as
+`invoicedrift.token`, the Stripe lookup key) don't need to change; customers never see them.
 
 ## How it fits together
 
@@ -220,4 +241,11 @@ free audit upload ────────┘                               │
       arrives.
 - [ ] Do a Stripe test-mode run (checkout, portal card change, cancel), then switch Stripe to
       live mode.
+- [ ] Have the privacy policy (`/privacy.html`) and terms (`/terms.html`) reviewed, ideally by a
+      lawyer: the operator name, governing law (Saskatchewan, Canada), refund rule and backup
+      retention are owner decisions. Update "Last updated" when they change.
+- [ ] Create the `SUPPORT_EMAIL` mailbox (default `support@<APP_DOMAIN>`); the legal pages show it.
+- [ ] Confirm `aws_setup.py` reported the AI services opt-out as **on** (the privacy policy relies
+      on it).
+- [ ] Delete a test account from the dashboard and confirm its files are gone from S3.
 - [ ] Start outreach with the landing page and the free audit link.

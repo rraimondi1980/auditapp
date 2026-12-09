@@ -1,5 +1,5 @@
 {% extends "_layout.html.j2" %}
-{% set title = "Your InvoiceDrift audit result" %}
+{% set title = "Your " ~ app_name ~ " audit result" %}
 {% block body %}
 {% for line in spend %}
 <p style="margin:0 0 6px;font-size:20px;font-weight:700;line-height:1.35;">{{ line }}</p>

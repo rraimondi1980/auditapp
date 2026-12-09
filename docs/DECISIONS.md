@@ -371,3 +371,48 @@ sections below.
   its own.
 - **Enforced by a test:** `test_no_vertical_specific_words_in_product_code_or_copy` now fails if
   `frontend/for/` exists, and has no MSP page exemption any more.
+
+## Name in one place, account deletion, privacy policy and terms, AWS script (2026-12-09)
+
+Owner request, while the AWS account is being verified and the final name and domain are
+undecided.
+
+- **Rename by settings.** `APP_NAME` and `APP_DOMAIN` are the only places the name and domain
+  live. `SUPPORT_EMAIL`, `POSTMARK_FROM_EMAIL` and `INBOUND_DOMAIN` default from them (and can
+  still be set). Pages use `{{APP_NAME}}`-style tokens filled by `BrandedStaticFiles`
+  (`app/branding.py`), which serves HTML with `Cache-Control: no-cache` and no ETag so a rename
+  shows up at once; CSS and JS are untouched. `app.js` reads the name from
+  `<meta name="application-name">`. Emails get `app_name` from `render()`. `test_branding.py`
+  fails if the visible name or domain is typed anywhere else. Internal ids stay as they are:
+  Render service names, the database name, the Stripe lookup key and browser storage keys
+  (`invoicedrift.token` etc.; renaming those would sign everyone out).
+- **AWS clients take keys from settings** (`settings.aws_kwargs()`). Values in `.env` never reach
+  `os.environ`, so boto3 could not see them locally before.
+- **Account deletion** (`DELETE /api/me`, body `{"confirm_email": ...}`, from a dashboard panel).
+  Order: Stripe customer deleted first (Stripe cancels the subscription immediately and removes
+  saved cards; no refund for the current month). If Stripe fails or isn't configured, nothing is
+  deleted (502/503). Then one transaction deletes the customer (database cascades cover every
+  owned table), the free-audit customers converted into the account or started with the same
+  email, and `magic:email:` rate-limit rows; an admin's `resolved_by` on other customers' review
+  items is set to null. Stored files are deleted after the commit; a failure is logged with the
+  key. The old JWT stops working because the customer row is gone.
+- **Privacy policy and terms** at `/privacy.html` and `/terms.html`, linked from every footer
+  (public pages and, via `renderShell`, the signed-in pages), the audit form, the audit upload
+  step, signup ("By continuing you agree...") and the delete panel. They describe what the code
+  does: human review of low-confidence reads, providers (Render, AWS S3 + Textract, Stripe,
+  Postmark, Google Fonts), US storage, 30-day free-audit deletion, 2-day hashed-IP retention,
+  immediate deletion with backups rolling off within 30 days, no selling, no ads, no AI training.
+  **Owner decisions written into them, to confirm:** governing law Saskatchewan/Canada (from the
+  Regina timezone in the prompt), no refunds for partial months, 30 days' notice for price
+  changes, minimum age 16, and "backups up to 30 days" as an upper bound. Sentry isn't listed; add
+  it if `SENTRY_DSN` is ever set.
+- **Peace of mind on the landing page:** a "Your invoices stay yours" section before the closing
+  call to action (used only to check bills; delete everything any time; free audit files expire
+  after 30 days), a pricing checklist line, and the 30-day note under the hero audit form.
+- **`scripts/aws_setup.py`** runs in AWS CloudShell with only boto3: a private bucket (public
+  access blocked, SSE-S3, HTTPS-only policy), the `invoice-app` IAM user with an inline policy
+  limited to that bucket's objects and the three Textract expense APIs, an access key (only if
+  the user has none, or `--new-key`), a monthly budget with email alerts, and the AI services
+  opt-out policy (turning on AWS Organizations if needed). The bucket name gets a random suffix
+  because names are global, and nothing customer-facing.
+- Asset versions bumped to `?v=3` (CSS and app.js changed).
