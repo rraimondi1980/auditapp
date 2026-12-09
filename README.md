@@ -40,6 +40,29 @@ uvicorn app.main:app --reload        # web + API on http://localhost:8000 (API d
 python -m app.jobs.worker            # second terminal: parses uploads, runs the diff engine
 ```
 
+### Local preview without Postgres (demo data)
+
+To click through the product right away, use a SQLite dev database and the demo seed. Put this
+in `.env`:
+
+```
+DATABASE_URL=sqlite:///./var/dev.db
+ADMIN_EMAILS=demo@example.com
+```
+
+Then run:
+
+```bash
+python -m scripts.seed_demo --reset   # creates var/dev.db, loads 3 months of demo invoices
+uvicorn app.main:app --reload         # then open the sign-in link the seed printed
+python -m scripts.seed_demo --login   # a fresh sign-in link later (links last 15 minutes)
+```
+
+The demo account (`demo@example.com`, paid, admin) has invoices from Microsoft 365, Adobe, Zoom,
+Dentrix, Acronis and QuickBooks. It shows every finding type, a sent digest, and one item in the
+review queue. SQLite is for this preview only: production and CI use Postgres via Alembic, and
+`alembic upgrade head` does not run on SQLite.
+
 Local development works without AWS, Stripe or Postmark keys:
 
 - **No AWS keys**: files are stored under `./var/storage`. Spreadsheets (CSV/XLSX) parse fully
@@ -83,7 +106,7 @@ pytest -q
 
 1. **Stripe**
    1. Create the Product **"InvoiceDrift"** with one recurring **monthly Price of $75.00 USD**.
-      Put its id in `STRIPE_PRICE_ID`.
+      Put its id in `STRIPE_PRICE_ID`. `python -m scripts.stripe_setup` does steps 1–3 for you.
    2. Add a webhook endpoint at `https://<your-host>/api/stripe/webhook` with these four events:
       `checkout.session.completed`, `customer.subscription.updated`,
       `customer.subscription.deleted`, `invoice.payment_failed`. Put its signing secret in
@@ -131,6 +154,14 @@ pytest -q
    3. Turn on **Auto-Deploy: After CI Checks Pass** for the web and worker services.
    4. If Render rejects the YAML anchor (`&envs`), repeat the `envVars` list on each service.
    5. Add the custom domain to `invoicedrift-web`, then set `APP_BASE_URL` to it.
+
+## Helper scripts
+
+| Command | What it does |
+| --- | --- |
+| `python -m scripts.seed_demo [--reset] [--login]` | Demo account with 3 months of invoices (see "Local preview"). |
+| `python -m scripts.gen_secrets` | Prints fresh `JWT_SECRET` and `POSTMARK_INBOUND_PASSWORD` values (hex, safe inside the webhook URL). |
+| `STRIPE_SECRET_KEY=sk_test_... python -m scripts.stripe_setup --webhook-url https://<host>/api/stripe/webhook --return-url https://<host>/dashboard.html` | Creates or reuses the Stripe Product, the $75/month Price, the webhook (4 events) and a Customer Portal configuration, then prints `STRIPE_PRICE_ID` / `STRIPE_WEBHOOK_SECRET`. Run once in test mode and once in live mode. |
 
 ## Environment variables
 

@@ -8,3 +8,4 @@
 - Day 6 (2026-12-09): free audit funnel (+ recurring monthly spend), audit result email, cleanup, admin review API, all frontend pages incl. for/msp.html and admin review. Smoke-tested every page on a live uvicorn. 83 tests green.
 - Day 7 (2026-12-09): hardening (production secret checks, safe sign-in redirect), README with local setup, external checklist and every env var. 86 tests green. Not done here (needs the owner's accounts): Render deploy, real-invoice end-to-end run, DNS/Postmark inbound check, Stripe live switch, migration run against real Postgres.
 - 2026-12-09 (owner update): decisions locked in DECISIONS.md; billing interval overrides (one_time/monthly/quarterly/yearly/custom N months) on line items, expectations and admin edits; quarterly inference. 94 tests green.
+- 2026-12-09: local SQLite preview + demo seed, admin 'open original file', worker retry and Textract async tests, Stripe setup and secrets scripts. 104 tests green.

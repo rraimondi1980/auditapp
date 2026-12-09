@@ -257,6 +257,7 @@ def item_out(db: Session, item: ReviewItem) -> dict:
         }
     if inv_id:
         inv = db.get(Invoice, inv_id)
+        out["upload_id"] = out["upload_id"] or str(inv.upload_id)
         out["invoice"] = {
             "id": str(inv.id),
             "vendor_name": inv.vendor_name_raw,

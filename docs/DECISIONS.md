@@ -314,3 +314,20 @@ sections below.
   - Two intervals of the same length compare unit prices directly; different lengths compare
     monthly unit prices.
   - A custom interval of 12+ months uses the line's period end as its renewal date, like yearly.
+
+## Pre-launch work (2026-12-09)
+
+- **Local preview on SQLite**: `scripts/seed_demo.py` creates the tables directly on a SQLite dev
+  database (`create_all`). The Postgres migrations use `now()` defaults, which SQLite does not
+  support. Postgres testing is deferred to the Render deploy, as the owner decided. Demo dates are
+  relative to today. The demo account is `demo@example.com` (paid, admin).
+- **Admins can open the original file** behind a review item
+  (`GET /api/admin/uploads/{id}/file`).
+  - PDFs, images, CSV and plain text open inline. XLSX downloads.
+  - Anything else, notably emailed HTML bodies, is served as `text/plain` with
+    `Content-Security-Policy: sandbox` and `nosniff`, so customer-supplied HTML never runs on our
+    origin.
+- **`scripts/stripe_setup.py`** is idempotent. It finds the price by the lookup key
+  `invoicedrift_monthly_usd_75` and the webhook by URL. It only creates a Portal configuration if
+  none exists. Stripe shows a webhook secret only when the endpoint is created, so a re-run says
+  so instead of printing one.

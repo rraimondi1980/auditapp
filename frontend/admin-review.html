@@ -94,10 +94,21 @@
     }
     if (item.resolution && item.resolution.error) html += '<p class="notice error">' + ID.esc(item.resolution.error) + "</p>";
     if (item.resolution && item.resolution.subject) html += '<p class="small">Subject: ' + ID.esc(item.resolution.subject) + "</p>";
-    html += '<div class="row"><button data-a="approve">' + (item.reason === "parse_failed" ? "Retry parse" : "Approve") + "</button>" +
+    html += '<div class="row">' + (item.upload_id ? '<button class="ghost" data-file="' + item.upload_id + '">Open original</button>' : "") +
+      '<button data-a="approve">' + (item.reason === "parse_failed" ? "Retry parse" : "Approve") + "</button>" +
       (item.invoice ? '<button class="secondary" data-a="edit">Save edits &amp; approve</button>' : "") +
       '<button class="danger" data-a="reject">Reject</button></div>';
     card.innerHTML = html;
+    var fileBtn = card.querySelector("[data-file]");
+    if (fileBtn) fileBtn.addEventListener("click", async function () {
+      // Fetch with the admin token, then open the bytes in a new tab.
+      var res = await fetch("/api/admin/uploads/" + fileBtn.getAttribute("data-file") + "/file",
+        { headers: { Authorization: "Bearer " + ID.getToken() } });
+      if (!res.ok) { ID.notice(msg, "Couldn't open the original file (" + res.status + ").", true); return; }
+      var url = URL.createObjectURL(await res.blob());
+      window.open(url, "_blank", "noopener");
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    });
     card.querySelectorAll("[data-a]").forEach(function (b) {
       b.addEventListener("click", function () { act(item, b.getAttribute("data-a"), card); });
     });
