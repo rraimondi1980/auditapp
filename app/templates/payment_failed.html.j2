@@ -1,0 +1,7 @@
+{% extends "_layout.html.j2" %}
+{% set title = "Your InvoiceDrift payment failed" %}
+{% block body %}
+<p style="margin:0 0 12px;font-size:18px;font-weight:700;">We couldn't charge your card.</p>
+<p style="margin:0 0 20px;">Your InvoiceDrift subscription ($75.00/month) payment didn't go through. We'll keep checking your invoices for now. Please update your card so nothing stops.</p>
+<p style="margin:0;"><a href="{{ link }}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;">Update payment method</a></p>
+{% endblock %}

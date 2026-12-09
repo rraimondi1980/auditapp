@@ -155,3 +155,25 @@ Choices made where the build prompt was silent or ambiguous. Newest at the botto
   `dismissed` or `all` (meaning both).
 - **Boolean columns** use `sa.true()`/`sa.false()` server defaults and Python-side defaults, so the
   SQLite test database stores real booleans. Postgres behaviour is unchanged.
+
+## Billing (Day 5)
+
+- **Stripe SDK**: `stripe.StripeClient(...).v1.*` (stripe-python 17). The webhook verifies with
+  `stripe.Webhook.construct_event` as specified, then reads the payload as plain JSON. Recent
+  stripe-python objects are no longer dicts, and JSON keeps the handlers easy to test.
+- **Idempotency**: the `stripe_events` row and the handler's effects commit in one transaction. If
+  a handler raises, nothing is recorded, the endpoint returns 500, and Stripe retries. A repeated
+  id returns `{"ok": true, "duplicate": true}`.
+- **Status mapping** from Stripe: `unpaid` → `past_due`; `incomplete` → `none`;
+  `incomplete_expired` and `paused` → `canceled`; the others map 1:1.
+- **`current_period_end`** is read from the subscription, or (newer Stripe API versions) from the
+  latest `items.data[].current_period_end`.
+- **Checkout** returns 409 if the customer is already `active`/`trialing`. The cancel URL is
+  `dashboard.html?checkout=cancelled`. Checkout and Portal need sign-in, but not a paid plan.
+- **Payment-failed email** links to `dashboard.html?billing=portal`. The dashboard opens a fresh
+  Portal session, because Portal URLs expire within minutes.
+- **Audit conversion on checkout**: leads with the same email that are not yet converted are linked
+  (`converted_customer_id`). Their vendors, uploads, invoices, line items, baselines,
+  expectations, findings and review items move to the paying account, but only when that account
+  has no uploads of its own yet. Otherwise only the link is recorded, so two sets of baselines are
+  never merged automatically.

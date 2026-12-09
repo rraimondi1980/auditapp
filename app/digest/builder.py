@@ -123,9 +123,8 @@ def unsubscribe_token(customer_id: uuid.UUID) -> str:
 
 
 def unsubscribe_url(customer_id: uuid.UUID) -> str:
-    return (
-        f"{settings.APP_BASE_URL}/api/unsubscribe?c={customer_id}&t={unsubscribe_token(customer_id)}"
-    )
+    token = unsubscribe_token(customer_id)
+    return f"{settings.APP_BASE_URL}/api/unsubscribe?c={customer_id}&t={token}"
 
 
 # --- DB side --------------------------------------------------------------------------------
