@@ -79,7 +79,8 @@ def store_upload(
                 parser=parser_name_for(content_type, settings.PARSER_BACKEND),
             )
         )
-    customer.last_invoice_received_at = utcnow()
+    if source != "agreement":  # a quote or PO is not an invoice
+        customer.last_invoice_received_at = utcnow()
     db.flush()
     return upload, True
 
@@ -178,6 +179,7 @@ def build_invoice(db: Session, upload: Upload, parsed: ParsedInvoice) -> Invoice
         status="parsed",
         raw_json=_json_safe({"parsed": parsed.raw, "text": parsed.text[:20000]}),
         vendor_name_raw=parsed.vendor_name or upload.vendor_hint,
+        po_number=parsed.po_number,
     )
     db.add(invoice)
     db.flush()

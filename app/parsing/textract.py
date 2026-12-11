@@ -165,6 +165,7 @@ def _to_invoice(doc: dict) -> ParsedInvoice:
     return ParsedInvoice(
         vendor_name=vendor.strip() if vendor else None,
         invoice_number=(val("INVOICE_RECEIPT_ID") or "").strip() or None,
+        po_number=(val("PO_NUMBER") or "").strip() or None,
         invoice_date=parse_date(val("INVOICE_RECEIPT_DATE")),
         period_start=period_start,
         period_end=period_end,
@@ -195,6 +196,7 @@ def expense_documents_to_invoices(docs: list[dict], merge: bool = False) -> list
         for attr in (
             "vendor_name",
             "invoice_number",
+            "po_number",
             "invoice_date",
             "period_start",
             "period_end",

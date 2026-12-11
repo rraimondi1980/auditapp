@@ -2,7 +2,7 @@ import uuid
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
@@ -34,7 +34,9 @@ def list_diffs(
         q = q.where(Diff.status.in_(CUSTOMER_VISIBLE))
     if since:
         q = q.where(Diff.created_at >= since)
-    q = q.order_by(Diff.monthly_impact_cents.desc()).limit(500)
+    # Largest first; one-time overcharges (agreed prices) rank by their one-time amount.
+    size = func.coalesce(Diff.one_time_impact_cents, Diff.monthly_impact_cents)
+    q = q.order_by(size.desc()).limit(500)
     names = dict(
         db.execute(
             select(Vendor.id, Vendor.display_name).where(Vendor.customer_id == customer.id)

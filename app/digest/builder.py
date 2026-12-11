@@ -20,6 +20,10 @@ log = logging.getLogger(__name__)
 
 SECTION_ORDER = [
     ("ghost_charge", "Ghost charges"),
+    ("above_agreed_price", "Above agreed price"),
+    ("more_than_ordered", "More than ordered"),
+    ("not_on_agreement", "Not on the agreement"),
+    ("over_agreed_total", "Over the agreed total"),
     ("price_increase", "Price increases"),
     ("seat_jump", "Seat-count changes"),
     ("duplicate_charge", "Duplicate charges"),
@@ -43,6 +47,7 @@ class DigestItem:
     monthly_impact_cents: int
     annual_impact_cents: int
     link: str
+    one_time_impact_cents: int | None = None  # one-time overcharge (agreed prices)
 
 
 @dataclass
@@ -50,6 +55,7 @@ class DigestContent:
     sections: list[tuple[str, list[DigestItem]]] = field(default_factory=list)
     total_monthly_cents: int = 0
     total_annual_cents: int = 0
+    total_one_time_cents: int = 0
 
     @property
     def count(self) -> int:
@@ -66,12 +72,23 @@ def _change_text(d: Diff) -> tuple[str | None, str | None]:
         return f"{old.get('expected_quantity')} used", f"{new.get('quantity')} billed"
     if d.flag == "renewal_upcoming":
         return None, new.get("renewal_date")
+    if d.flag == "above_agreed_price":
+        return f"{fmt_usd(old.get('unit_price_cents', 0))} agreed", fmt_usd(
+            new.get("unit_price_cents", 0)
+        )
     return None, None
 
 
+def _size(d: Diff) -> int:
+    return (
+        d.one_time_impact_cents if d.one_time_impact_cents is not None else d.monthly_impact_cents
+    )
+
+
 def assemble(diffs: list[Diff], vendor_names: dict, base_url: str) -> DigestContent:
-    """Sort by monthly impact (desc), group by flag in SECTION_ORDER, total excluding renewals."""
-    ordered = sorted(diffs, key=lambda d: d.monthly_impact_cents, reverse=True)
+    """Sort by impact (desc), group by flag in SECTION_ORDER, total excluding renewals. One-time
+    overcharges have their own total (they are not per month)."""
+    ordered = sorted(diffs, key=_size, reverse=True)
     content = DigestContent()
     for flag, heading in SECTION_ORDER:
         items = []
@@ -90,6 +107,7 @@ def assemble(diffs: list[Diff], vendor_names: dict, base_url: str) -> DigestCont
                     monthly_impact_cents=d.monthly_impact_cents,
                     annual_impact_cents=d.annual_impact_cents,
                     link=f"{base_url}/dashboard.html?diff={d.id}",
+                    one_time_impact_cents=d.one_time_impact_cents,
                 )
             )
         if items:
@@ -97,6 +115,7 @@ def assemble(diffs: list[Diff], vendor_names: dict, base_url: str) -> DigestCont
     counted = [d for d in diffs if d.flag not in NOT_IN_TOTALS]
     content.total_monthly_cents = sum(d.monthly_impact_cents for d in counted)
     content.total_annual_cents = sum(d.annual_impact_cents for d in counted)
+    content.total_one_time_cents = sum(d.one_time_impact_cents or 0 for d in counted)
     return content
 
 
@@ -111,6 +130,8 @@ def subject_for(content: DigestContent) -> str:
         return f"{settings.APP_NAME}: all clear this week"
     if content.total_monthly_cents > 0:
         return f"{settings.APP_NAME} found {fmt_usd(content.total_monthly_cents)}/month in changes"
+    if content.total_one_time_cents > 0:
+        return f"{settings.APP_NAME} found {fmt_usd(content.total_one_time_cents)} in overcharges"
     return (
         f"{settings.APP_NAME}: {content.count} change{'s' if content.count != 1 else ''} this week"
     )
@@ -227,6 +248,7 @@ def send_weekly_digest(db: Session, customer: Customer, now: datetime | None = N
         diff_count=built.content.count,
         total_monthly_impact_cents=built.content.total_monthly_cents,
         total_annual_impact_cents=built.content.total_annual_cents,
+        total_one_time_cents=built.content.total_one_time_cents,
         status="skipped",
     )
     db.add(digest)

@@ -12,3 +12,6 @@
 - 2026-12-09: new "Ledger" site design applied to every page (owner's styles.css and index.html; app pages restyled, JS hooks kept). 104 tests green.
 - 2026-12-09 (owner decision): MSP landing page removed; the site is vertical-neutral throughout.
 - 2026-12-09: name/domain in settings (APP_NAME, APP_DOMAIN), account deletion (DELETE /api/me + dashboard), privacy policy and terms pages, 'your data' section, AWS setup script for CloudShell. 136 tests green.
+- 2026-12-11: AWS (S3 + Textract) verified; privacy policy controller and subprocessor sections.
+- 2026-12-11 (owner request): Agreed prices. Quotes, POs and contracts uploaded or typed in, confirmed by the customer, matched to invoices by PO/quote number or the one open agreement; four new checks with one-time amounts; digest, dashboard and admin review support; migration d4a91c7e3b25. Tested end to end with Textract on a generated quote and invoice. 170 tests green.
+- 2026-12-11 (owner request): visible Sign up button and a Create account / Sign in form; Stripe test mode set up (product, price, webhook, portal) and keys added to Render.

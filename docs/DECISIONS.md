@@ -416,3 +416,55 @@ undecided.
   opt-out policy (turning on AWS Organizations if needed). The bucket name gets a random suffix
   because names are global, and nothing customer-facing.
 - Asset versions bumped to `?v=3` (CSS and app.js changed).
+
+## Agreed prices (2026-12-11, owner request)
+
+Customers add quotes, purchase orders and contracts; invoices from that vendor are checked against
+them. Included in the $75/month plan; not part of the free audit. Forwarded emails are always
+treated as invoices; agreements come in only through the Agreed prices page.
+
+**Owner decisions:**
+- "Above agreed price" is flagged only when the overcharge is more than 1% of the agreed amount
+  for those units or $1, whichever is larger (`AGREED_PRICE_MIN_PCT`, `AGREED_MIN_CENTS`).
+- The feature is called "Agreed prices" in the UI.
+- An agreement is open only if the customer hasn't closed it, its end date hasn't passed, and it
+  isn't fully billed.
+- Confirming an agreement requires choosing one-time or recurring (monthly, quarterly, yearly).
+  One-time findings are shown as one-time amounts; recurring ones as per month.
+- Agreements read with low confidence go to the same admin review queue as invoices
+  (`low_agreement_confidence`).
+- The privacy policy's "What we collect" lists quotes, purchase orders and contracts.
+
+**How it works:**
+- Upload (Textract or spreadsheet, same parsers as invoices) or type one in. A read agreement is a
+  draft; nothing is used until the customer confirms it.
+- Matching an invoice: its PO/quote number (or the agreement's reference found in the invoice
+  text) against the vendor's confirmed agreements; if none is given, the only agreement open on
+  the invoice date; otherwise no match. A PO number that matches nothing means no match.
+- Four checks: above agreed price, more than ordered, not on the agreement, over the agreed total.
+  Tax lines are ignored. On one-time agreements quantities and totals add up across partial
+  invoices; recurring ones are checked per invoice.
+- An agreement finding replaces price_increase / seat_jump / new_item on the same line, and
+  over-total reports only the part the other findings don't already explain, so nothing is
+  counted twice.
+
+**Choices made while building (to confirm):**
+- A PO number on the invoice still links to an agreement that ended or was fully billed (billing
+  after the end is worth flagging); one the customer closed is never used.
+- Confirming an agreement checks the vendor's existing unlinked invoices the first time only;
+  later edits apply to new invoices.
+- Deleting an agreement deletes its findings; findings it had replaced aren't brought back.
+- "I cancelled this" is hidden for one-time findings.
+- Assets bumped to `?v=4`.
+
+## Sign up button (2026-12-11, owner request)
+
+- The landing header has "Sign in" (link) and "Sign up" (outlined button) next to "Start free
+  audit"; every public footer has both. `/signup.html` opens as "Create your account" (email,
+  optional "what best describes you", plan note, terms); `/signup.html?mode=signin` is the same
+  form as "Sign in" (email only). Both send the same magic link, which creates the account if
+  needed. Session-expiry redirects and "Get a new link" use sign-in mode.
+- On screens up to 640px the header hides the "How it works" / "Pricing" anchors (still in the
+  footer) and uses smaller buttons so it stays on one row.
+- Tests blank `STRIPE_SECRET_KEY` / `STRIPE_PRICE_ID` so a key in the local `.env` is never used.
+- Assets bumped to `?v=5`.

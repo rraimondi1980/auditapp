@@ -30,6 +30,11 @@ FLAGS = (
     "duplicate_charge",
     "new_item",
     "renewal_upcoming",
+    # Agreed prices (app/diff/agreements.py)
+    "above_agreed_price",
+    "more_than_ordered",
+    "not_on_agreement",
+    "over_agreed_total",
 )
 
 
@@ -47,6 +52,8 @@ class Finding:
     baseline_id: Any = None
     review_reason: str = "low_line_confidence"
     extra: dict = field(default_factory=dict)
+    agreement_id: Any = None
+    one_time_impact_cents: int | None = None  # one-time overcharge (monthly impact is then 0)
 
     def __post_init__(self):
         if self.annual_impact_cents is None:

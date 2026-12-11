@@ -65,6 +65,31 @@ class LineIntervalIn(BaseModel):
     interval_months: int | None = None  # required when billing_interval == "custom"
 
 
+BillingChoice = Literal["one_time", "monthly", "quarterly", "yearly"]
+
+
+class AgreementLineIn(BaseModel):
+    description: str = Field(min_length=1, max_length=500)
+    sku: str | None = Field(default=None, max_length=100)
+    quantity: Decimal | None = Field(default=None, gt=0)  # empty = no quantity limit (a rate)
+    unit_price_cents: int = Field(ge=0)
+
+
+class AgreementIn(BaseModel):
+    """Create or edit an agreement. Fields left out are unchanged. confirm=true starts using it
+    (requires vendor_name, billing and at least one line)."""
+
+    vendor_name: str | None = Field(default=None, max_length=200)
+    reference: str | None = Field(default=None, max_length=100)
+    billing: BillingChoice | None = None
+    valid_from: date | None = None
+    valid_until: date | None = None
+    total_cents: int | None = Field(default=None, ge=0)
+    currency: str | None = Field(default=None, pattern=r"^[A-Za-z]{3}$")
+    lines: list[AgreementLineIn] | None = Field(default=None, max_length=500)
+    confirm: bool = False
+
+
 class DismissIn(BaseModel):
     reason: str | None = Field(default=None, max_length=500)
 

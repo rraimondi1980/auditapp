@@ -11,6 +11,12 @@ CONFIDENCE_PUBLISH = 0.80  # below this, a finding goes to the review queue
 INVOICE_CONFIDENCE_MIN = 0.75  # below this, the whole invoice is held
 MATH_TOLERANCE_PCT = 0.02  # quantity * unit price vs total
 
+# Agreed prices (owner decision 2026-12-11): "Above agreed price" only when the overcharge is
+# more than 1% of the agreed amount AND more than $1 (whichever is larger). The $1 floor also
+# applies to "Over the agreed total".
+AGREED_PRICE_MIN_PCT = 0.01
+AGREED_MIN_CENTS = 100
+
 # Not in the spec's table; see docs/DECISIONS.md.
 PRICE_HIGH_PCT = 0.10  # price_increase severity high at >= 10%...
 HIGH_MONTHLY_IMPACT_CENTS = 5000  # ...or >= $50/month (also used for seat_jump severity)

@@ -13,6 +13,15 @@ from sqlalchemy.orm import Session, selectinload
 from app.models import Baseline, Diff, Expectation, Invoice, LineItem, ReviewItem
 
 from . import rules
+from .agreements import (
+    LINE_FLAGS as AGREEMENT_LINE_FLAGS,
+)
+from .agreements import (
+    REPLACES,
+    AgreementHistory,
+    AgreementV,
+    check_agreement,
+)
 from .confidence import finding_publishes
 from .config import INVOICE_CONFIDENCE_MIN
 from .match import match_line
@@ -147,7 +156,11 @@ def dedupe(findings: list[Finding]) -> list[Finding]:
     - ghost_charge because billed quantity > expected_quantity drops seat_jump for that
       fingerprint (the ghost already counts the extra seats).
     - ghost_charge because the item was cancelled drops seat_jump, price_increase and new_item
-      for that fingerprint (the ghost already counts the whole line).
+      for that fingerprint (the ghost already counts the whole line), and the agreed-prices line
+      findings too.
+    - ghost_charge because of expected_quantity also drops more_than_ordered.
+    (Agreed-prices findings replacing price_increase / seat_jump / new_item on the same line is
+    handled in diff_invoice, which knows which line each baseline finding came from.)
     """
     seen: set[tuple[str, str]] = set()
     unique: list[Finding] = []
@@ -170,9 +183,12 @@ def dedupe(findings: list[Finding]) -> list[Finding]:
     }
     out = []
     for f in unique:
-        if f.flag == "seat_jump" and f.fingerprint in qty_ghosts:
+        if f.flag in ("seat_jump", "more_than_ordered") and f.fingerprint in qty_ghosts:
             continue
-        if f.flag in ("seat_jump", "price_increase", "new_item") and f.fingerprint in cancel_ghosts:
+        if (
+            f.flag in ("seat_jump", "price_increase", "new_item", *AGREEMENT_LINE_FLAGS)
+            and f.fingerprint in cancel_ghosts
+        ):
             continue
         out.append(f)
     return out
@@ -186,21 +202,31 @@ def diff_invoice(
     *,
     current: bool = True,
     today: date | None = None,
+    agreement: AgreementV | None = None,
+    history: AgreementHistory | None = None,
 ) -> list[Finding]:
     """Pure core of run_diff (no DB). First invoice for a vendor (no baselines): only in-invoice
-    duplicates and renewals."""
+    duplicates, renewals and (when the invoice belongs to an agreement) agreed-prices findings,
+    which don't need any history."""
     findings: list[Finding] = []
+    agreed = check_agreement(inv, agreement, history) if agreement is not None else []
+    # An agreed-prices finding on a line replaces the month-over-month rule for the same dollars.
+    replaced = {(REPLACES[f.flag], f.fingerprint) for f in agreed if f.flag in REPLACES}
     findings += rules.find_duplicates(inv, priors if baselines else [])
     for line in inv.lines:
         base, match_conf = match_line(baselines, line.fingerprint, line.description_norm)
         if baselines and current:
             if base is None:
-                findings.append(rules.new_item(line, inv))
+                if ("new_item", line.fingerprint) not in replaced:
+                    findings.append(rules.new_item(line, inv))
             else:
-                findings += rules.price_increase(base, line, inv, match_conf)
-                findings += rules.seat_jump(base, line, inv, match_conf, expectations)
+                if ("price_increase", line.fingerprint) not in replaced:
+                    findings += rules.price_increase(base, line, inv, match_conf)
+                if ("seat_jump", line.fingerprint) not in replaced:
+                    findings += rules.seat_jump(base, line, inv, match_conf, expectations)
             findings += rules.ghost_charge(line, inv, expectations, base, match_conf or 1.0)
         findings += rules.renewal(line, inv, base, today)
+    findings += agreed
     return dedupe(findings)
 
 
@@ -210,6 +236,7 @@ def run_diff(
     *,
     today: date | None = None,
     confidence_override: float | None = None,
+    agreement_ctx: tuple[AgreementV, AgreementHistory] | None = None,
 ) -> list[Finding]:
     baselines = load_baselines(db, invoice.customer_id, invoice.vendor_id)
     findings = diff_invoice(
@@ -219,6 +246,8 @@ def run_diff(
         prior_invoices(db, invoice),
         current=is_current(invoice, baselines),
         today=today,
+        agreement=agreement_ctx[0] if agreement_ctx else None,
+        history=agreement_ctx[1] if agreement_ctx else None,
     )
     # Renewal: skip if a finding for the same item and renewal date already exists.
     renewals = [f for f in findings if f.flag == "renewal_upcoming"]
@@ -363,6 +392,8 @@ def save_findings(db: Session, invoice: Invoice, findings: list[Finding]) -> lis
             new_value=f.new_value,
             monthly_impact_cents=f.monthly_impact_cents,
             annual_impact_cents=f.annual_impact_cents,
+            one_time_impact_cents=f.one_time_impact_cents,
+            agreement_id=f.agreement_id,
             confidence=Decimal(str(f.confidence)),
             status=status,
         )
@@ -399,7 +430,17 @@ def process_invoice(
         db.flush()
         return []
 
-    findings = run_diff(db, invoice, today=today, confidence_override=1.0 if approved else None)
+    from app.agreements import agreement_context, match_agreement  # (circular at import time)
+
+    agreement = match_agreement(db, invoice)
+    invoice.agreement_id = agreement.id if agreement is not None else None
+    findings = run_diff(
+        db,
+        invoice,
+        today=today,
+        confidence_override=1.0 if approved else None,
+        agreement_ctx=agreement_context(db, agreement, invoice) if agreement else None,
+    )
     diffs = save_findings(db, invoice, findings)
     apply_baselines(db, invoice)
     invoice.status = "published"

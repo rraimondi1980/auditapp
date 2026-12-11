@@ -21,6 +21,9 @@ class Digest(IdMixin, Base):
     diff_count: Mapped[int] = mapped_column(Integer, nullable=False)
     total_monthly_impact_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
     total_annual_impact_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    total_one_time_cents: Mapped[int] = mapped_column(
+        BigInteger, nullable=False, default=0, server_default="0"
+    )
     postmark_message_id: Mapped[str | None] = mapped_column(Text)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(Text, nullable=False)  # sent, skipped, failed

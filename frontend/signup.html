@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="application-name" content="{{APP_NAME}}">
-<title>Sign in · {{APP_NAME}}</title>
+<title>Sign up · {{APP_NAME}}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=3">
+<link rel="stylesheet" href="/styles.css?v=5">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -24,8 +24,8 @@
 <main id="main" class="auth">
   <div class="card auth__card">
     <div>
-      <h1 class="auth__title">Sign in or create an account</h1>
-      <p class="muted" style="margin-top:8px;">We'll email you a sign-in link. No password needed.</p>
+      <h1 class="auth__title" id="title">Create your account</h1>
+      <p class="muted" style="margin-top:8px;" id="intro">Enter your email and we'll send you a link to finish signing up. No password needed.</p>
     </div>
     <div id="msg" class="hidden"></div>
     <form id="form" class="form-stack">
@@ -33,7 +33,7 @@
         <label for="email">Email</label>
         <input type="email" id="email" required autocomplete="email" placeholder="you@company.com">
       </div>
-      <div class="field">
+      <div class="field" id="industry-field">
         <label for="industry">What best describes you? <span class="muted small">(optional)</span></label>
         <select id="industry">
           <option value="">Choose…</option>
@@ -47,10 +47,11 @@
           <option value="other">Something else</option>
         </select>
       </div>
-      <button type="submit" class="btn--lg">Email me a sign-in link</button>
+      <button type="submit" class="btn--lg" id="submit">Create my account</button>
     </form>
-    <p class="small">$75 USD/month, flat. You can look around before subscribing.</p>
-    <p class="small">By continuing you agree to our <a href="/terms.html">terms of service</a> and <a href="/privacy.html">privacy policy</a>. You can delete your account and all your data at any time from your dashboard.</p>
+    <p class="small" id="switch">Already have an account? <a href="/signup.html?mode=signin" id="switch-link">Sign in</a></p>
+    <p class="small" id="plan-note">$75 USD/month, flat. You can look around before subscribing.</p>
+    <p class="small" id="terms-note">By creating an account you agree to our <a href="/terms.html">terms of service</a> and <a href="/privacy.html">privacy policy</a>. You can delete your account and all your data at any time from your dashboard.</p>
   </div>
 </main>
 <footer class="site-footer">
@@ -63,13 +64,31 @@
       <a href="/">Home</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
-      <a href="/signup.html">Sign in</a>
+      <a href="/signup.html?mode=signin">Sign in</a>
+      <a href="/signup.html">Sign up</a>
     </nav>
   </div>
 </footer>
-<script src="/app.js?v=3"></script>
+<script src="/app.js?v=5"></script>
 <script>
 (function () {
+  var signin = ID.param("mode") === "signin";
+  if (signin) {
+    document.title = "Sign in · " + document.querySelector('meta[name="application-name"]').content;
+    ID.$("#title").textContent = "Sign in";
+    ID.$("#intro").textContent = "Enter the email you signed up with and we'll send you a sign-in link. No password needed.";
+    ID.$("#industry-field").classList.add("hidden");
+    ID.$("#submit").textContent = "Email me a sign-in link";
+    ID.$("#switch").firstChild.textContent = "New here? ";
+    ID.$("#switch-link").textContent = "Create an account";
+    ID.$("#plan-note").classList.add("hidden");
+    ID.$("#terms-note").innerHTML = 'By signing in you agree to our <a href="/terms.html">terms of service</a> and <a href="/privacy.html">privacy policy</a>.';
+  }
+  // Keep ?next= and ?email= when switching between sign up and sign in.
+  var keep = new URLSearchParams(location.search);
+  if (signin) keep.delete("mode"); else keep.set("mode", "signin");
+  ID.$("#switch-link").href = "/signup.html" + (keep.toString() ? "?" + keep.toString() : "");
+
   var email = ID.param("email");
   if (email) ID.$("#email").value = email;
   var seg = ID.segment();
@@ -88,10 +107,10 @@
     btn.disabled = true;
     try {
       await ID.api("/api/auth/magic-link", {
-        body: { email: ID.$("#email").value, industry: ID.$("#industry").value || null }, auth: false
+        body: { email: ID.$("#email").value, industry: signin ? null : (ID.$("#industry").value || null) }, auth: false
       });
       e.target.classList.add("hidden");
-      ID.notice(ID.$("#msg"), "Check your inbox: we sent a sign-in link to " + ID.$("#email").value + ". It works once and expires in 15 minutes.");
+      ID.notice(ID.$("#msg"), "Check your inbox: we sent a " + (signin ? "sign-in" : "link to finish signing up") + (signin ? " link" : "") + " to " + ID.$("#email").value + ". It works once and expires in 15 minutes.");
     } catch (err) {
       ID.notice(ID.$("#msg"), err.message, true);
       btn.disabled = false;

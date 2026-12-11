@@ -791,3 +791,17 @@ details summary { cursor: pointer; }
 .trust-link { margin-top: 24px; font-size: 15px; }
 .panel--danger { border-color: #F3C4BF; }
 .panel--danger .panel__head { background: var(--flag-bg); }
+
+/* Agreed prices: findings badges and the agreement editor */
+.badge--above_agreed_price, .badge--more_than_ordered, .badge--over_agreed_total { background: var(--flag-bg); color: var(--flag); }
+.badge--not_on_agreement { background: var(--warn-bg); color: var(--warn); }
+fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.field > legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+#editor .panel__head { gap: 12px; }
+
+/* Small screens: keep the header to one row (section links stay in the footer). */
+@media (max-width: 640px) {
+  .site-header .nav .nav__link[href^="#"] { display: none; }
+  .site-header .nav .btn { min-height: 36px; padding: 0 12px; font-size: 14px; margin-left: 0; }
+  .site-header .nav { gap: 4px; }
+}

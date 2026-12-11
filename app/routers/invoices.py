@@ -120,7 +120,8 @@ def recent_uploads(customer: Customer = Depends(paid_customer), db: Session = De
     rows = db.execute(
         select(Upload, ParseJob)
         .join(ParseJob, ParseJob.upload_id == Upload.id, isouter=True)
-        .where(Upload.customer_id == customer.id)
+        # Quotes / POs are listed on the Agreed prices page instead.
+        .where(Upload.customer_id == customer.id, Upload.source != "agreement")
         .order_by(Upload.created_at.desc())
         .limit(50)
     ).all()

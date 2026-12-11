@@ -14,10 +14,11 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 import app.db
+from app.agreements import build_agreement
 from app.audit import tick_audits
 from app.diff.engine import process_invoice
 from app.jobs import cleanup
-from app.models import Customer, ParseJob, ReviewItem, Upload
+from app.models import Agreement, Customer, ParseJob, ReviewItem, Upload
 from app.models.base import utcnow
 from app.parsing.base import ParseError, get_parser
 from app.pipeline import build_invoice
@@ -76,6 +77,10 @@ def _fail(db: Session, job: ParseJob, upload: Upload, error: str) -> None:
     job.status = "failed"
     job.last_error = error[:2000]
     job.finished_at = utcnow()
+    if upload.source == "agreement":
+        agreement = db.scalar(select(Agreement).where(Agreement.upload_id == upload.id))
+        if agreement is not None:
+            agreement.status = "failed"
     db.add(
         ReviewItem(
             customer_id=upload.customer_id,
@@ -109,12 +114,17 @@ def run_job(db: Session, job: ParseJob) -> None:
             db.commit()
             return
 
-        for parsed in result.invoices or []:
-            invoice = build_invoice(db, upload, parsed)
-            if customer.kind == "customer":
-                process_invoice(db, invoice)
-            # Audit invoices wait until the visitor clicks "finish" so they can be processed
-            # oldest to newest (app.audit.run_audit).
+        if upload.source == "agreement":
+            # A quote / PO / contract for Agreed prices: becomes a draft the customer confirms.
+            if result.invoices:
+                build_agreement(db, upload, result.invoices)
+        else:
+            for parsed in result.invoices or []:
+                invoice = build_invoice(db, upload, parsed)
+                if customer.kind == "customer":
+                    process_invoice(db, invoice)
+                # Audit invoices wait until the visitor clicks "finish" so they can be
+                # processed oldest to newest (app.audit.run_audit).
         if not result.invoices:
             _fail(db, job, upload, "No invoice found in the document")
         else:

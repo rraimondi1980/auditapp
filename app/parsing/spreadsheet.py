@@ -51,6 +51,16 @@ SYNONYMS: dict[str, list[str]] = {
     "billing_interval": ["interval", "frequency", "billing frequency", "term", "billing cycle"],
     "vendor": ["supplier", "provider", "company", "vendor name", "merchant", "billed by"],
     "invoice_number": ["invoice #", "invoice no", "invoice", "invoice id", "bill number"],
+    "po_number": [
+        "po",
+        "po #",
+        "po no",
+        "purchase order",
+        "purchase order number",
+        "quote number",
+        "quote #",
+        "quote no",
+    ],
     "invoice_date": ["date", "bill date", "billing date"],
     "period_start": ["service start", "start date", "from", "start"],
     "period_end": ["service end", "end date", "to", "end"],
@@ -135,6 +145,7 @@ class SpreadsheetParser(InvoiceParser):
                 inv = ParsedInvoice(
                     vendor_name=key[0],
                     invoice_number=key[1],
+                    po_number=_cell(row, mapping, "po_number"),
                     invoice_date=parse_date(key[2]),
                     currency=(_cell(row, mapping, "currency") or "").upper()
                     or detect_currency(_cell(row, mapping, "total"))

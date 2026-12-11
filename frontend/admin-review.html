@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=3">
+<link rel="stylesheet" href="/styles.css?v=5">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -25,7 +25,7 @@
     <div id="items"></div>
   </div>
 </main>
-<script src="/app.js?v=3"></script>
+<script src="/app.js?v=5"></script>
 <script>
 (async function () {
   var msg = ID.$("#msg");
@@ -39,8 +39,39 @@
     math_mismatch: "Quantity × price doesn't match the total",
     vendor_unresolved: "No vendor name found",
     parse_failed: "Couldn't read the file",
-    email_body: "Email without attachment"
+    email_body: "Email without attachment",
+    low_agreement_confidence: "Quote / PO read with low confidence"
   };
+
+  // Agreed prices: a misread quote / PO. Approving sends it to the customer to check and confirm.
+  function agreementBlock(ag) {
+    return '<div class="form-row"><div class="field"><label>Vendor</label><input type="text" data-ag="vendor_name" value="' + ID.esc(ag.vendor_name || "") + '"></div>' +
+      '<div class="field"><label>PO / quote number</label><input type="text" data-ag="reference" value="' + ID.esc(ag.reference || "") + '"></div>' +
+      '<div class="field"><label>Agreed total (cents, before tax)</label><input type="text" data-ag="total_cents" value="' + ID.esc(ag.total_cents === null ? "" : ag.total_cents) + '"></div></div>' +
+      '<p class="small">Read confidence ' + ag.confidence.toFixed(2) + ". After approval the customer checks it and marks it one-time or recurring.</p>" +
+      '<div class="table-wrap"><table class="table"><thead><tr><th>Description</th><th class="num">Qty (empty = rate)</th><th class="num">Unit (cents)</th><th class="num">Total (cents)</th><th class="num">Conf.</th></tr></thead><tbody>' +
+      ag.lines.map(function (l) {
+        return '<tr data-agline="' + l.id + '"><td><input type="text" data-f="description" value="' + ID.esc(l.description) + '" style="min-width:220px"></td>' +
+          '<td class="num"><input type="text" data-f="quantity" value="' + ID.esc(l.quantity || "") + '" style="width:80px"></td>' +
+          '<td class="num"><input type="text" data-f="unit_price_cents" value="' + l.unit_price_cents + '" style="width:110px"></td>' +
+          '<td class="num"><input type="text" data-f="total_cents" value="' + ID.esc(l.total_cents === null ? "" : l.total_cents) + '" style="width:110px"></td>' +
+          '<td class="num">' + l.confidence.toFixed(2) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  function collectAgreement(card) {
+    var corrected = {};
+    card.querySelectorAll("[data-ag]").forEach(function (inp) { corrected[inp.getAttribute("data-ag")] = inp.value.trim(); });
+    if (corrected.total_cents !== "") corrected.total_cents = parseInt(corrected.total_cents, 10);
+    corrected.lines = Array.prototype.map.call(card.querySelectorAll("[data-agline]"), function (tr) {
+      var o = { id: tr.getAttribute("data-agline") };
+      tr.querySelectorAll("[data-f]").forEach(function (inp) {
+        var f = inp.getAttribute("data-f"), v = inp.value.trim();
+        o[f] = f === "unit_price_cents" ? parseInt(v, 10) : (f === "total_cents" ? (v === "" ? null : parseInt(v, 10)) : v);
+      });
+      return o;
+    });
+    return corrected;
+  }
   var EMPTY = '<div class="panel"><div class="empty">Queue is empty.</div></div>';
 
   function linesTable(inv) {
@@ -77,7 +108,7 @@
 
   async function act(item, action, card) {
     var body = { action: action };
-    if (action === "edit") body.corrected = collect(card, item);
+    if (action === "edit") body.corrected = item.agreement ? collectAgreement(card) : collect(card, item);
     try {
       await ID.api("/api/admin/review/" + item.id + "/resolve", { body: body });
       card.remove();
@@ -96,8 +127,12 @@
       " · " + ID.esc((item.created_at || "").slice(0, 16).replace("T", " ")) + "</span></div><div class=\"panel__body stack\">";
     if (item.diff) {
       html += '<p><span class="badge badge--' + ID.esc(item.diff.flag) + '">' + ID.esc(ID.FLAG_LABELS[item.diff.flag] || item.diff.flag) + "</span> " + ID.esc(item.diff.description) +
-        ' <span class="muted">(' + ID.money(item.diff.monthly_impact_cents) + "/month, confidence " + item.diff.confidence.toFixed(2) + ")</span></p>";
+        ' <span class="muted">(' + (item.diff.one_time_impact_cents !== null && item.diff.one_time_impact_cents !== undefined
+          ? ID.money(item.diff.one_time_impact_cents) + " one-time"
+          : ID.money(item.diff.monthly_impact_cents) + "/month") +
+        ", confidence " + item.diff.confidence.toFixed(2) + ")</span></p>";
     }
+    if (item.agreement) html += agreementBlock(item.agreement);
     if (item.invoice) {
       var inv = item.invoice;
       html += '<div class="form-row"><div class="field"><label>Vendor</label><input type="text" data-inv="vendor_name" value="' + ID.esc(inv.vendor_name || "") + '"></div>' +
@@ -109,7 +144,7 @@
     if (item.resolution && item.resolution.subject) html += '<p class="small">Subject: ' + ID.esc(item.resolution.subject) + "</p>";
     html += '<div class="row">' + (item.upload_id ? '<button class="btn--secondary" data-file="' + item.upload_id + '">Open original</button>' : "") +
       '<button data-a="approve">' + (item.reason === "parse_failed" ? "Retry parse" : "Approve") + "</button>" +
-      (item.invoice ? '<button class="btn--secondary" data-a="edit">Save edits &amp; approve</button>' : "") +
+      (item.invoice || item.agreement ? '<button class="btn--secondary" data-a="edit">Save edits &amp; approve</button>' : "") +
       '<button class="btn--danger" data-a="reject">Reject</button></div></div>';
     card.innerHTML = html;
     var fileBtn = card.querySelector("[data-file]");

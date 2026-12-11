@@ -90,8 +90,16 @@ class Diff(IdMixin, UpdatedMixin, Base):
         ForeignKey("baselines.id", ondelete="SET NULL")
     )
     fingerprint: Mapped[str] = mapped_column(Text, nullable=False)
-    # ghost_charge, seat_jump, price_increase, duplicate_charge, new_item, renewal_upcoming
+    # ghost_charge, seat_jump, price_increase, duplicate_charge, new_item, renewal_upcoming,
+    # above_agreed_price, more_than_ordered, not_on_agreement, over_agreed_total
     flag: Mapped[str] = mapped_column(Text, nullable=False)
+    # Set on agreed-prices findings; deleting the agreement deletes its findings.
+    agreement_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("agreements.id", ondelete="CASCADE"), index=True
+    )
+    # One-time overcharges (one-time agreements) are not monthly: monthly/annual impact are 0 and
+    # the amount is here instead.
+    one_time_impact_cents: Mapped[int | None] = mapped_column(BigInteger)
     severity: Mapped[str] = mapped_column(Text, nullable=False)  # high, medium, low
     description: Mapped[str] = mapped_column(Text, nullable=False)
     old_value: Mapped[dict | None] = mapped_column(JSONType)
@@ -120,8 +128,11 @@ class ReviewItem(IdMixin, UpdatedMixin, Base):
     upload_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("uploads.id", ondelete="CASCADE")
     )
+    agreement_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("agreements.id", ondelete="CASCADE")
+    )
     # low_invoice_confidence, low_line_confidence, math_mismatch, vendor_unresolved,
-    # parse_failed, email_body
+    # parse_failed, email_body, low_agreement_confidence
     reason: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="open")
     resolved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("customers.id"))

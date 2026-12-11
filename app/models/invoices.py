@@ -87,6 +87,11 @@ class Invoice(IdMixin, UpdatedMixin, Base):
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="parsed")
     raw_json: Mapped[dict | None] = mapped_column(JSONType)
     vendor_name_raw: Mapped[str | None] = mapped_column(Text)
+    po_number: Mapped[str | None] = mapped_column(Text)  # PO / quote number printed on it
+    # The agreed-prices agreement this invoice was checked against, if any.
+    agreement_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("agreements.id", ondelete="SET NULL"), index=True
+    )
 
     lines: Mapped[list["LineItem"]] = relationship(
         back_populates="invoice", order_by="LineItem.position", cascade="all, delete-orphan"

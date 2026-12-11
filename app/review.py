@@ -6,7 +6,9 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.agreements import STORED_TO_BILLING, agreement_context
 from app.diff import rules
+from app.diff.agreements import AGREEMENT_FLAGS, check_agreement
 from app.diff.engine import (
     invoice_view,
     load_baselines,
@@ -18,7 +20,7 @@ from app.diff.impact import MAX_CUSTOM_MONTHS, STORED_INTERVALS, monthly_equival
 from app.diff.normalize import fingerprint, normalize_text
 from app.diff.types import BaselineV
 from app.diff.vendors import resolve_vendor
-from app.models import Customer, Diff, Invoice, ParseJob, ReviewItem
+from app.models import Agreement, Customer, Diff, Invoice, ParseJob, ReviewItem
 from app.models.base import utcnow
 from app.parsing.normalize_output import parse_date
 
@@ -99,6 +101,38 @@ def apply_invoice_corrections(db: Session, invoice: Invoice, corrected: dict) ->
     apply_line_corrections(db, invoice, corrected.get("lines") or [])
 
 
+def apply_agreement_corrections(agreement: Agreement, corrected: dict) -> None:
+    """Admin fixes to a misread quote / PO before the customer sees it."""
+    if corrected.get("vendor_name"):
+        agreement.vendor_name_raw = str(corrected["vendor_name"]).strip()[:200]
+    if "reference" in corrected:
+        agreement.reference = str(corrected["reference"] or "").strip()[:100] or None
+    if "total_cents" in corrected:
+        agreement.total_cents = (
+            None
+            if corrected["total_cents"] in (None, "")
+            else _int(corrected["total_cents"], "total_cents")
+        )
+    by_id = {str(li.id): li for li in agreement.lines}
+    for c in corrected.get("lines") or []:
+        li = by_id.get(str(c.get("id")))
+        if li is None:
+            raise HTTPException(422, f"Line {c.get('id')} is not on this agreement")
+        if c.get("description"):
+            li.description = str(c["description"])[:500]
+        if "quantity" in c:
+            li.quantity = None if c["quantity"] in (None, "") else _dec(c["quantity"], "quantity")
+        if "unit_price_cents" in c:
+            li.unit_price_cents = _int(c["unit_price_cents"], "unit_price_cents")
+        if "total_cents" in c:
+            li.total_cents = (
+                None if c["total_cents"] in (None, "") else _int(c["total_cents"], "total_cents")
+            )
+        li.description_norm = normalize_text(li.description)
+        li.fingerprint = fingerprint(li.sku, li.description)
+        li.parser_confidence = Decimal("1.000")
+
+
 def _snapshot(old_value: dict | None) -> BaselineV | None:
     ov = old_value or {}
     if "unit_price_cents" not in ov or "fingerprint" not in ov:
@@ -129,7 +163,16 @@ def rerun_finding(db: Session, diff: Diff, invoice: Invoice) -> None:
         (ln for ln in iv.lines if base and ln.description_norm == base.description_norm), None
     )
     found: list[rules.Finding] = []
-    if line is not None:
+    if diff.flag in AGREEMENT_FLAGS:
+        agreement = db.get(Agreement, diff.agreement_id) if diff.agreement_id else None
+        if agreement is not None:
+            agv, hist = agreement_context(db, agreement, invoice)
+            found = [
+                f
+                for f in check_agreement(iv, agv, hist)
+                if f.flag == diff.flag and f.fingerprint == diff.fingerprint
+            ]
+    elif line is not None:
         exps = load_expectations(db, invoice.customer_id, invoice.vendor_id)
         if diff.flag == "price_increase" and base:
             found = rules.price_increase(base, line, iv, 1.0)
@@ -151,6 +194,7 @@ def rerun_finding(db: Session, diff: Diff, invoice: Invoice) -> None:
     diff.new_value = match.new_value
     diff.monthly_impact_cents = match.monthly_impact_cents
     diff.annual_impact_cents = match.annual_impact_cents
+    diff.one_time_impact_cents = match.one_time_impact_cents
     diff.severity = match.severity
     diff.confidence = Decimal("1.000")
     diff.status = "published"
@@ -180,7 +224,10 @@ def resolve(db: Session, item: ReviewItem, admin: Customer, action: str, correct
                 apply_line_corrections(db, invoice, corrected["lines"])
             if "monthly_impact_cents" in corrected:
                 m = _int(corrected["monthly_impact_cents"], "monthly_impact_cents")
-                diff.monthly_impact_cents, diff.annual_impact_cents = m, m * 12
+                if diff.one_time_impact_cents is not None:  # one-time finding: edit the amount
+                    diff.one_time_impact_cents = m
+                else:
+                    diff.monthly_impact_cents, diff.annual_impact_cents = m, m * 12
                 diff.confidence, diff.status = Decimal("1.000"), "published"
             else:
                 rerun_finding(db, diff, invoice)
@@ -214,6 +261,19 @@ def resolve(db: Session, item: ReviewItem, admin: Customer, action: str, correct
         db.flush()
         return {"invoice_status": invoice.status}
 
+    # Agreement read with low confidence: once checked it goes to the customer to confirm.
+    if item.agreement_id:
+        agreement = db.get(Agreement, item.agreement_id)
+        if action == "reject":
+            agreement.status = "rejected"
+        else:
+            if action == "edit":
+                apply_agreement_corrections(agreement, corrected)
+            agreement.status = "draft"
+        _close(item, admin, action)
+        db.flush()
+        return {"agreement_status": agreement.status}
+
     # Upload-level item (parse failed / email body).
     if item.reason == "parse_failed" and action == "approve" and item.upload_id:
         job = db.scalar(select(ParseJob).where(ParseJob.upload_id == item.upload_id))
@@ -237,8 +297,32 @@ def item_out(db: Session, item: ReviewItem) -> dict:
         "resolution": item.resolution,
         "invoice": None,
         "diff": None,
+        "agreement": None,
         "upload_id": str(item.upload_id) if item.upload_id else None,
     }
+    if item.agreement_id:
+        ag = db.get(Agreement, item.agreement_id)
+        out["agreement"] = {
+            "id": str(ag.id),
+            "vendor_name": ag.vendor_name_raw,
+            "reference": ag.reference,
+            "billing": STORED_TO_BILLING.get(ag.billing_interval or ""),
+            "total_cents": ag.total_cents,
+            "currency": ag.currency,
+            "confidence": float(ag.parser_confidence or 0),
+            "status": ag.status,
+            "lines": [
+                {
+                    "id": str(li.id),
+                    "description": li.description,
+                    "quantity": str(li.quantity) if li.quantity is not None else None,
+                    "unit_price_cents": li.unit_price_cents,
+                    "total_cents": li.total_cents,
+                    "confidence": float(li.parser_confidence or 0),
+                }
+                for li in ag.lines
+            ],
+        }
     customer = db.get(Customer, item.customer_id)
     out["customer"] = {"id": str(customer.id), "email": customer.email, "kind": customer.kind}
     inv_id = item.invoice_id
@@ -250,6 +334,7 @@ def item_out(db: Session, item: ReviewItem) -> dict:
             "flag": d.flag,
             "description": d.description,
             "monthly_impact_cents": d.monthly_impact_cents,
+            "one_time_impact_cents": d.one_time_impact_cents,
             "confidence": float(d.confidence),
             "old_value": d.old_value,
             "new_value": d.new_value,

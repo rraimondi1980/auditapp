@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="application-name" content="{{APP_NAME}}">
+<title>Agreed prices · {{APP_NAME}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/styles.css?v=5">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h1 class="page-head__title">Agreed prices</h1>
+        <p class="page-head__sub">Add a quote, purchase order or contract and we'll check every invoice from that vendor against it: prices above what you agreed, more than you ordered, charges that weren't in the agreement, and going over the agreed total.</p>
+      </div>
+      <div class="page-head__actions"><button class="btn--secondary" id="new">Enter one by hand</button></div>
+    </div>
+    <div id="msg" class="hidden"></div>
+
+    <section class="panel" id="add-panel">
+      <div class="panel__head"><h2 class="panel__title">Add an agreement</h2></div>
+      <div class="panel__body form-stack">
+        <label class="dropzone" id="drop" for="files">
+          <span class="dropzone__title">Drop a quote, purchase order or contract here</span>
+          <span class="small">PDF, PNG, JPG, CSV or XLSX · up to 10 files, 10 MB each · one agreement per file</span>
+          <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.csv,.xlsx" class="hidden">
+        </label>
+        <div class="field" style="max-width:420px;">
+          <label for="hint">Vendor <span class="muted small">(optional)</span></label>
+          <input id="hint" type="text" placeholder="e.g. Brightway Cleaning">
+        </div>
+        <p class="small">We read the document, then you check the vendor, prices and quantities and mark it one-time or recurring. Nothing is checked against it until you confirm it.</p>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="editor" aria-labelledby="editor-title">
+      <div class="panel__head">
+        <h2 class="panel__title" id="editor-title">Check and confirm</h2>
+        <span id="editor-state"></span>
+      </div>
+      <form class="panel__body form-stack" id="form">
+        <div id="editor-note" class="hidden"></div>
+        <div class="form-row">
+          <div class="field"><label for="f-vendor">Vendor</label><input id="f-vendor" type="text" maxlength="200" required></div>
+          <div class="field"><label for="f-ref">PO or quote number <span class="muted small">(optional)</span></label><input id="f-ref" type="text" maxlength="100"></div>
+        </div>
+        <fieldset class="field">
+          <legend>How is this billed?</legend>
+          <div class="row" style="gap:18px;">
+            <label class="toggle"><input type="radio" name="kind" value="one_time"> One-time (a job or an order)</label>
+            <label class="toggle"><input type="radio" name="kind" value="recurring"> Recurring</label>
+            <select id="f-interval" class="select--sm" aria-label="How often" disabled>
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+          <p class="small" id="kind-help">One-time: quantities and the total add up across all its invoices. Recurring: every invoice is compared with the agreed amounts for one billing period.</p>
+        </fieldset>
+        <div class="form-row">
+          <div class="field"><label for="f-from">Starts <span class="muted small">(optional)</span></label><input id="f-from" type="date"></div>
+          <div class="field"><label for="f-until">Ends <span class="muted small">(optional)</span></label><input id="f-until" type="date"></div>
+          <div class="field"><label for="f-total">Agreed total before tax <span class="muted small" id="total-help">(optional)</span></label><input id="f-total" type="text" inputmode="decimal" placeholder="Sum of the lines"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Description</th><th class="num">Quantity</th><th class="num">Unit price</th><th class="num">Line total</th><th><span class="sr-only">Remove</span></th></tr></thead>
+            <tbody id="lines"></tbody>
+          </table>
+        </div>
+        <p class="small">Leave the quantity empty for a rate with no set amount, like an hourly rate. A lump sum is quantity 1.</p>
+        <div class="row">
+          <button type="button" class="btn--secondary btn--sm" id="add-line">Add a line</button>
+          <span class="spacer"></span>
+          <button type="submit" id="save">Confirm and start checking</button>
+          <button type="button" class="btn--secondary" id="cancel">Cancel</button>
+        </div>
+        <div class="row" id="manage" style="gap:8px;">
+          <button type="button" class="btn--secondary btn--sm hidden" id="close-ag">Close agreement</button>
+          <button type="button" class="btn--secondary btn--sm hidden" id="reopen-ag">Reopen</button>
+          <button type="button" class="btn--danger btn--sm hidden" id="delete-ag">Delete</button>
+        </div>
+        <div id="matched" class="hidden"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel__head"><h2 class="panel__title">Your agreements</h2></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Vendor</th><th>Reference</th><th>Billed</th><th class="num">Agreed total</th><th class="num">Billed so far</th><th class="num">Findings</th><th>Status</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="/app.js?v=5"></script>
+<script>
+(async function () {
+  var msg = ID.$("#msg");
+  if (!(await ID.renderShell({ requirePaid: true }))) return;
+
+  var BILLING = { one_time: "One-time", monthly: "Monthly", quarterly: "Quarterly", yearly: "Yearly" };
+  var STATES = {
+    reading: ["queued", "Reading…"], needs_review: ["needs_review", "Being checked"],
+    draft: ["open", "Needs your check"], failed: ["failed", "Couldn't read"],
+    rejected: ["failed", "Couldn't read"], open: ["active", "Open"]
+  };
+  var CLOSED = { by_you: "Closed", ended: "Ended", fully_billed: "Fully billed" };
+  var current = null;  // agreement being edited (null = new)
+
+  function stateBadge(a) {
+    var s = a.state === "closed" ? ["dismissed", CLOSED[a.closed_reason] || "Closed"] : (STATES[a.state] || [a.state, a.state]);
+    return '<span class="badge badge--' + ID.esc(s[0]) + '">' + ID.esc(s[1]) + "</span>";
+  }
+  function cents(text) {
+    var v = String(text || "").replace(/[$,\s]/g, "");
+    if (v === "") return null;
+    var n = Number(v);
+    return isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
+  }
+  function dollars(c) { return c === null || c === undefined ? "" : (c / 100).toFixed(2); }
+
+  // --- list ---------------------------------------------------------------------------------
+  async function load() {
+    var list = await ID.api("/api/agreements");
+    var tbody = ID.$("#rows");
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="8"><div class="empty"><p class="empty__title">No agreements yet.</p><p>Upload a quote or purchase order above, or enter one by hand.</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = "";
+    list.forEach(function (a) {
+      var tr = document.createElement("tr");
+      var findings = a.finding_count ? a.finding_count + " · " + (a.findings_one_time_cents ? ID.money(a.findings_one_time_cents, a.currency) : ID.money(a.findings_monthly_cents, a.currency) + "/mo") : "—";
+      var action = a.state === "draft" || a.state === "failed" || a.state === "rejected" ? "Check & confirm" : "Open";
+      tr.innerHTML =
+        "<td>" + ID.esc(a.vendor || "—") + (a.filename ? '<span class="table__sub">' + ID.esc(a.filename) + "</span>" : "") + "</td>" +
+        '<td class="mono">' + ID.esc(a.reference || "") + "</td>" +
+        "<td>" + ID.esc(BILLING[a.billing] || "—") + "</td>" +
+        '<td class="num">' + (a.total_cents === null ? "—" : ID.money(a.total_cents, a.currency)) + "</td>" +
+        '<td class="num">' + (a.invoice_count ? ID.money(a.billed_cents, a.currency) + '<span class="table__sub">' + a.invoice_count + " invoice" + (a.invoice_count === 1 ? "" : "s") + "</span>" : "—") + "</td>" +
+        '<td class="num">' + findings + "</td>" +
+        "<td>" + stateBadge(a) + "</td>" +
+        "<td>" + (a.state === "reading" || a.state === "needs_review" ? "" : '<button class="btn--secondary btn--sm">' + action + "</button>") + "</td>";
+      var b = tr.querySelector("button");
+      if (b) b.addEventListener("click", function () { edit(a.id); });
+      tbody.appendChild(tr);
+    });
+    if (list.some(function (a) { return a.state === "reading"; })) setTimeout(load, 5000);
+  }
+
+  // --- upload -------------------------------------------------------------------------------
+  async function upload(files) {
+    if (!files.length) return;
+    var fd = new FormData();
+    Array.prototype.forEach.call(files, function (f) { fd.append("files", f); });
+    if (ID.$("#hint").value.trim()) fd.append("vendor_hint", ID.$("#hint").value.trim());
+    try {
+      var r = await ID.api("/api/agreements/upload", { body: fd });
+      var bad = r.agreements.filter(function (u) { return u.status === "rejected"; });
+      var ok = r.agreements.filter(function (u) { return u.status === "queued"; }).length;
+      ID.notice(msg, (ok ? ok + " document(s) received. We're reading them now; this takes about a minute. " : "") +
+        (bad.length ? "Not accepted: " + bad.map(function (u) { return u.filename + " (" + u.detail + ")"; }).join(", ") : ""), bad.length > 0);
+      load();
+    } catch (err) { ID.notice(msg, err.message, true); }
+  }
+  var drop = ID.$("#drop");
+  ID.$("#files").addEventListener("change", function (e) { upload(e.target.files); e.target.value = ""; });
+  ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("is-dragover"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("is-dragover"); }); });
+  drop.addEventListener("drop", function (e) { upload(e.dataTransfer.files); });
+
+  // --- editor -------------------------------------------------------------------------------
+  function lineRow(l) {
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td><input type="text" data-f="description" maxlength="500" aria-label="Description" style="min-width:220px" value="' + ID.esc(l.description || "") + '"></td>' +
+      '<td class="num"><input type="text" data-f="quantity" inputmode="decimal" aria-label="Quantity" style="width:90px" value="' + ID.esc(l.quantity || "") + '"></td>' +
+      '<td class="num"><input type="text" data-f="unit" inputmode="decimal" aria-label="Unit price" style="width:110px" value="' + dollars(l.unit_price_cents) + '"></td>' +
+      '<td class="num mono" data-total></td>' +
+      '<td><button type="button" class="btn--link small" data-remove aria-label="Remove line">Remove</button></td>';
+    function recalc() {
+      var q = Number(tr.querySelector('[data-f="quantity"]').value), u = cents(tr.querySelector('[data-f="unit"]').value);
+      tr.querySelector("[data-total]").textContent = (q > 0 && u !== null && !isNaN(u)) ? ID.money(Math.round(q * u)) : "rate";
+    }
+    tr.querySelectorAll("input").forEach(function (i) { i.addEventListener("input", recalc); });
+    tr.querySelector("[data-remove]").addEventListener("click", function () { tr.remove(); });
+    recalc();
+    return tr;
+  }
+
+  function setKind(billing) {
+    var recurring = billing && billing !== "one_time";
+    document.querySelectorAll('input[name="kind"]').forEach(function (r) {
+      r.checked = billing ? (r.value === (recurring ? "recurring" : "one_time")) : false;
+    });
+    ID.$("#f-interval").disabled = !recurring;
+    if (recurring) ID.$("#f-interval").value = billing;
+    ID.$("#total-help").textContent = recurring ? "(per billing period, optional)" : "(optional)";
+  }
+  document.querySelectorAll('input[name="kind"]').forEach(function (r) {
+    r.addEventListener("change", function () { setKind(r.value === "recurring" ? ID.$("#f-interval").value : "one_time"); });
+  });
+  ID.$("#f-interval").addEventListener("change", function () { setKind(ID.$("#f-interval").value); });
+
+  function show(a) {
+    current = a;
+    var confirmed = a && a.status === "confirmed";
+    ID.$("#editor").classList.remove("hidden");
+    ID.$("#editor-title").textContent = !a ? "New agreement" : confirmed ? "Agreement" : "Check and confirm";
+    ID.$("#editor-state").innerHTML = a ? stateBadge(a) : "";
+    var note = ID.$("#editor-note");
+    note.classList.add("hidden");
+    if (a && (a.status === "failed" || a.status === "rejected")) ID.notice(note, "We couldn't read this document reliably. Please type in the agreed prices below.", true);
+    else if (a && a.status === "draft") ID.notice(note, "This is what we read" + (a.filename ? " from " + a.filename : "") + ". Check the vendor, prices and quantities, fix anything that's wrong, and choose how it's billed.");
+    else if (confirmed) ID.notice(note, "Changes apply to invoices that arrive from now on.");
+    ID.$("#f-vendor").value = a ? (a.vendor_name || a.vendor || "") : "";
+    ID.$("#f-ref").value = a ? (a.reference || "") : "";
+    ID.$("#f-from").value = a ? (a.valid_from || "") : "";
+    ID.$("#f-until").value = a ? (a.valid_until || "") : "";
+    ID.$("#f-total").value = a ? dollars(a.total_cents) : "";
+    setKind(a ? a.billing : null);
+    var tbody = ID.$("#lines");
+    tbody.innerHTML = "";
+    ((a && a.lines && a.lines.length) ? a.lines : [{}]).forEach(function (l) { tbody.appendChild(lineRow(l)); });
+    ID.$("#save").textContent = confirmed ? "Save changes" : "Confirm and start checking";
+    ID.$("#close-ag").classList.toggle("hidden", !(confirmed && a.state === "open"));
+    ID.$("#reopen-ag").classList.toggle("hidden", !(confirmed && a.closed_reason === "by_you"));
+    ID.$("#delete-ag").classList.toggle("hidden", !a);
+    var matched = ID.$("#matched");
+    if (a && a.invoices && a.invoices.length) {
+      matched.innerHTML = '<p class="small"><strong>Invoices checked against this agreement:</strong> ' + a.invoices.map(function (i) {
+        return ID.esc((i.invoice_date || "no date") + (i.invoice_number ? " #" + i.invoice_number : "") + " " + ID.money(i.total_cents, i.currency));
+      }).join(" · ") + "</p>";
+      matched.classList.remove("hidden");
+    } else { matched.classList.add("hidden"); }
+    ID.$("#editor").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function edit(id) {
+    try { show(await ID.api("/api/agreements/" + id)); } catch (err) { ID.notice(msg, err.message, true); }
+  }
+
+  function collect() {
+    var kind = document.querySelector('input[name="kind"]:checked');
+    var body = {
+      vendor_name: ID.$("#f-vendor").value.trim(),
+      reference: ID.$("#f-ref").value.trim() || null,
+      valid_from: ID.$("#f-from").value || null,
+      valid_until: ID.$("#f-until").value || null,
+      billing: kind ? (kind.value === "one_time" ? "one_time" : ID.$("#f-interval").value) : null,
+      lines: [],
+      confirm: true
+    };
+    var total = cents(ID.$("#f-total").value);
+    if (isNaN(total)) throw new Error("The agreed total must be an amount, like 8500 or 8,500.00.");
+    if (total !== null) body.total_cents = total;  // empty: the server uses the sum of the lines
+    ID.$("#lines").querySelectorAll("tr").forEach(function (tr) {
+      var d = tr.querySelector('[data-f="description"]').value.trim();
+      var q = tr.querySelector('[data-f="quantity"]').value.trim();
+      var u = cents(tr.querySelector('[data-f="unit"]').value);
+      if (!d && !q && u === null) return;  // empty row
+      if (!d) throw new Error("Every line needs a description.");
+      if (u === null || isNaN(u)) throw new Error("Enter the agreed unit price for \"" + d + "\".");
+      if (q !== "" && !(Number(q) > 0)) throw new Error("The quantity for \"" + d + "\" must be a number above 0, or empty.");
+      body.lines.push({ description: d, quantity: q === "" ? null : q, unit_price_cents: u });
+    });
+    if (!body.billing) throw new Error("Choose whether this agreement is one-time or recurring.");
+    if (!body.lines.length) throw new Error("Add at least one line with the agreed price.");
+    return body;
+  }
+
+  ID.$("#form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var btn = ID.$("#save");
+    try {
+      var body = collect();
+      btn.disabled = true;
+      var r = current
+        ? await ID.api("/api/agreements/" + current.id, { method: "PUT", body: body })
+        : await ID.api("/api/agreements", { body: body });
+      ID.$("#editor").classList.add("hidden");
+      ID.notice(msg, "Saved. Invoices from " + r.vendor + " are now checked against this agreement." +
+        (r.invoices_linked ? " We also checked " + r.invoices_linked + " invoice" + (r.invoices_linked === 1 ? "" : "s") + " you already had from them; any findings are on your dashboard." : ""));
+      current = null;
+      load();
+    } catch (err) { ID.notice(ID.$("#editor-note"), err.message, true); }
+    btn.disabled = false;
+  });
+
+  ID.$("#add-line").addEventListener("click", function () { ID.$("#lines").appendChild(lineRow({})); });
+  ID.$("#cancel").addEventListener("click", function () { current = null; ID.$("#editor").classList.add("hidden"); });
+  ID.$("#new").addEventListener("click", function () { show(null); });
+
+  async function manage(path, method, done) {
+    try {
+      await ID.api("/api/agreements/" + current.id + path, { method: method });
+      ID.$("#editor").classList.add("hidden");
+      ID.notice(msg, done);
+      current = null;
+      load();
+    } catch (err) { ID.notice(ID.$("#editor-note"), err.message, true); }
+  }
+  ID.$("#close-ag").addEventListener("click", function () {
+    manage("/close", "POST", "Closed. New invoices from this vendor won't be matched to it.");
+  });
+  ID.$("#reopen-ag").addEventListener("click", function () { manage("/reopen", "POST", "Reopened."); });
+  ID.$("#delete-ag").addEventListener("click", function () {
+    if (!confirm("Delete this agreement and its findings? Your invoices stay.")) return;
+    manage("", "DELETE", "Deleted.");
+  });
+
+  await load();
+  if (ID.param("id")) edit(ID.param("id"));
+})().catch(function (err) { ID.notice(ID.$("#msg"), err.message, true); });
+</script>
+</body>
+</html>

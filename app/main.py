@@ -9,6 +9,7 @@ from app.branding import BrandedStaticFiles
 from app.config import settings
 from app.routers import (
     admin,
+    agreements,
     audit,
     auth,
     billing,
@@ -59,7 +60,18 @@ def healthz() -> dict:
     return {"ok": True}
 
 
-for module in (auth, billing, forwarding, inbound, invoices, diffs, digests, audit, admin):
+for module in (
+    auth,
+    billing,
+    forwarding,
+    inbound,
+    invoices,
+    agreements,
+    diffs,
+    digests,
+    audit,
+    admin,
+):
     app.include_router(module.router)
 
 # Static frontend is mounted last so /api routes take precedence.

@@ -49,6 +49,7 @@ class ParsedLine:
 class ParsedInvoice:
     vendor_name: str | None = None
     invoice_number: str | None = None
+    po_number: str | None = None  # purchase order / quote number printed on the document
     invoice_date: date | None = None
     period_start: date | None = None
     period_end: date | None = None

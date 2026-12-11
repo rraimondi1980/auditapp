@@ -8,6 +8,8 @@ tables. Emails go to the in-memory OUTBOX; files go to a temp directory.
 import os
 
 os.environ.setdefault("JWT_SECRET", "test")
+os.environ.setdefault("STRIPE_SECRET_KEY", "")
+os.environ.setdefault("STRIPE_PRICE_ID", "")
 os.environ.setdefault("STRIPE_WEBHOOK_SECRET", "whsec_test")
 os.environ.setdefault("POSTMARK_SERVER_TOKEN", "")
 os.environ.setdefault("AWS_ACCESS_KEY_ID", "")

@@ -30,7 +30,7 @@
     if (!res.ok) {
       if (res.status === 401 && opts.auth !== false) {
         setToken(null);
-        location.href = "/signup.html?next=" + encodeURIComponent(location.pathname + location.search);
+        location.href = "/signup.html?mode=signin&next=" + encodeURIComponent(location.pathname + location.search);
       }
       var err = new Error((data && data.detail) || ("Request failed (" + res.status + ")"));
       err.status = res.status;
@@ -98,12 +98,17 @@
     seat_jump: "Seat-count change",
     duplicate_charge: "Duplicate charge",
     new_item: "New item",
-    renewal_upcoming: "Upcoming renewal"
+    renewal_upcoming: "Upcoming renewal",
+    above_agreed_price: "Above agreed price",
+    more_than_ordered: "More than ordered",
+    not_on_agreement: "Not on the agreement",
+    over_agreed_total: "Over the agreed total"
   };
 
   var NAV = [
     ["/dashboard.html", "Dashboard"],
     ["/items.html", "Items"],
+    ["/agreements.html", "Agreed prices"],
     ["/invoices.html", "Invoices"],
     ["/digests.html", "Digests"]
   ];
@@ -112,7 +117,7 @@
   async function renderShell(opts) {
     opts = opts || {};
     if (!getToken()) {
-      location.href = "/signup.html?next=" + encodeURIComponent(location.pathname + location.search);
+      location.href = "/signup.html?mode=signin&next=" + encodeURIComponent(location.pathname + location.search);
       return null;
     }
     var me = await api("/api/me");

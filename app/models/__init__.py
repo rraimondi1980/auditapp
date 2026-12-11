@@ -1,3 +1,4 @@
+from app.models.agreements import Agreement, AgreementLine
 from app.models.audit import AuditLead
 from app.models.base import Base
 from app.models.billing import RateLimitHit, StripeEvent
@@ -8,6 +9,8 @@ from app.models.invoices import Invoice, LineItem, ParseJob, Upload
 from app.models.vendors import Vendor, VendorAlias
 
 __all__ = [
+    "Agreement",
+    "AgreementLine",
     "AuditLead",
     "Base",
     "Baseline",

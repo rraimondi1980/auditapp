@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=3">
+<link rel="stylesheet" href="/styles.css?v=5">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -33,6 +33,7 @@
       <div class="stats">
         <div class="stat"><div class="stat__label">Changes / month</div><div class="stat__value stat__value--flag" id="t-month">—</div></div>
         <div class="stat"><div class="stat__label">Changes / year</div><div class="stat__value" id="t-year">—</div></div>
+        <div class="stat hidden" id="one-time-stat"><div class="stat__label">One-time overcharges</div><div class="stat__value stat__value--flag" id="t-once">—</div></div>
         <div class="stat"><div class="stat__label">Open findings</div><div class="stat__value" id="t-count">—</div></div>
       </div>
 
@@ -64,7 +65,7 @@
     <section class="panel panel--danger" id="delete-panel" aria-labelledby="delete-title">
       <div class="panel__head"><h2 class="panel__title" id="delete-title">Delete your account</h2></div>
       <div class="panel__body form-stack">
-        <p>This permanently deletes your account and everything in it: your invoices and the original files, line items, findings, digests, your forwarding address and any free audit you ran with this email address. If you have a subscription, it is cancelled right away, so you won't be charged again (the current month isn't refunded). This can't be undone.</p>
+        <p>This permanently deletes your account and everything in it: your invoices, quotes and purchase orders and the original files, line items, findings, digests, your forwarding address and any free audit you ran with this email address. If you have a subscription, it is cancelled right away, so you won't be charged again (the current month isn't refunded). This can't be undone.</p>
         <div id="delete-msg" class="hidden"></div>
         <form id="delete-form" class="form-row">
           <div class="field">
@@ -78,7 +79,7 @@
     </section>
   </div>
 </main>
-<script src="/app.js?v=3"></script>
+<script src="/app.js?v=5"></script>
 <script>
 (async function () {
   var msg = ID.$("#msg");
@@ -167,6 +168,9 @@
     var month = counted.reduce(function (s, d) { return s + d.monthly_impact_cents; }, 0);
     ID.$("#t-month").textContent = ID.money(month);
     ID.$("#t-year").textContent = ID.money(month * 12);
+    var once = counted.reduce(function (s, d) { return s + (d.one_time_impact_cents || 0); }, 0);
+    ID.$("#t-once").textContent = ID.money(once);
+    ID.$("#one-time-stat").classList.toggle("hidden", !once);
     ID.$("#t-count").textContent = String(diffs.length);
     var box = ID.$("#findings");
     if (!diffs.length) {
@@ -178,22 +182,25 @@
       var el = document.createElement("div");
       el.className = "finding";
       el.id = "diff-" + d.id;
+      var oneTime = d.one_time_impact_cents !== null && d.one_time_impact_cents !== undefined;
       var impact = d.flag === "renewal_upcoming"
         ? "About " + ID.money(d.annual_impact_cents) + "/year<small>(for awareness)</small>"
+        : oneTime ? ID.money(d.one_time_impact_cents) + "<small>one-time</small>"
         : ID.money(d.monthly_impact_cents) + "/month<small>" + ID.money(d.annual_impact_cents) + "/year</small>";
+      var agreed = d.agreement_id ? ' <a class="small" href="/agreements.html?id=' + encodeURIComponent(d.agreement_id) + '">View agreement</a>' : "";
       el.innerHTML =
         '<span class="badge badge--' + ID.esc(d.flag) + '">' + ID.esc(ID.FLAG_LABELS[d.flag] || d.flag) + "</span>" +
         '<div><div class="finding__vendor">' + ID.esc(d.vendor || "") + "</div>" +
-        '<div class="finding__desc">' + ID.esc(d.description) + "</div></div>" +
+        '<div class="finding__desc">' + ID.esc(d.description) + agreed + "</div></div>" +
         '<div class="finding__impact">' + impact + "</div>" +
         '<div class="finding__actions"><button class="btn--secondary btn--sm" data-act="dismiss">Dismiss</button>' +
-        '<button class="btn--sm" data-act="cancelled">I cancelled this</button></div>';
+        (oneTime ? "" : '<button class="btn--sm" data-act="cancelled">I cancelled this</button>') + "</div>";
       el.querySelector('[data-act="dismiss"]').addEventListener("click", async function () {
         var reason = prompt("Why dismiss? (optional, e.g. 'known and approved')", "known and approved");
         if (reason === null) return;
         await dismiss(d, reason); load();
       });
-      el.querySelector('[data-act="cancelled"]').addEventListener("click", async function () {
+      if (!oneTime) el.querySelector('[data-act="cancelled"]').addEventListener("click", async function () {
         await cancelled(d);
         await dismiss(d, "cancelled");
         ID.notice(msg, "Noted. If this still shows up on invoices after the next billing cycle, we'll flag it as a ghost charge.");

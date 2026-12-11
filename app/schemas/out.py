@@ -72,6 +72,8 @@ def invoice_out(inv: Invoice, vendor_name: str | None, with_lines: bool = False)
         "status": inv.status,
         "confidence": _num(inv.parser_confidence),
         "created_at": inv.created_at.isoformat() if inv.created_at else None,
+        "po_number": inv.po_number,
+        "agreement_id": str(inv.agreement_id) if inv.agreement_id else None,
     }
     if with_lines:
         out["lines"] = [line_out(li) for li in inv.lines]
@@ -113,6 +115,8 @@ def diff_out(d: Diff, vendor_name: str | None) -> dict:
         "new_value": d.new_value,
         "monthly_impact_cents": d.monthly_impact_cents,
         "annual_impact_cents": d.annual_impact_cents,
+        "one_time_impact_cents": d.one_time_impact_cents,
+        "agreement_id": str(d.agreement_id) if d.agreement_id else None,
         "confidence": _num(d.confidence),
         "status": d.status,
         "dismissed_reason": d.dismissed_reason,
@@ -130,6 +134,7 @@ def digest_summary_out(dg: Digest) -> dict:
         "diff_count": dg.diff_count,
         "total_monthly_impact_cents": dg.total_monthly_impact_cents,
         "total_annual_impact_cents": dg.total_annual_impact_cents,
+        "total_one_time_cents": dg.total_one_time_cents,
         "status": dg.status,
         "sent_at": dg.sent_at.isoformat() if dg.sent_at else None,
     }

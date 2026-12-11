@@ -5,7 +5,7 @@
 <p style="margin:0 0 12px;font-size:18px;font-weight:700;">All clear this week.</p>
 <p style="margin:0 0 16px;">We checked the invoices that arrived this week and found nothing that changed in a way worth your attention.</p>
 {% else %}
-<p style="margin:0 0 20px;font-size:18px;font-weight:700;line-height:1.35;">{{ app_name }} found {{ fmt(content.total_monthly_cents) }}/month ({{ fmt(content.total_annual_cents) }}/year) in changes this week.</p>
+<p style="margin:0 0 20px;font-size:18px;font-weight:700;line-height:1.35;">{{ app_name }} found {% if content.total_monthly_cents > 0 or not content.total_one_time_cents %}{{ fmt(content.total_monthly_cents) }}/month ({{ fmt(content.total_annual_cents) }}/year) in changes{% if content.total_one_time_cents %} and {% endif %}{% endif %}{% if content.total_one_time_cents %}{{ fmt(content.total_one_time_cents) }} in one-time overcharges{% endif %} this week.</p>
 {% for heading, items in content.sections %}
 <h2 style="margin:24px 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:#0f5132;">{{ heading }}</h2>
 {% for it in items %}
@@ -14,10 +14,10 @@
 <div style="font-size:13px;color:#6b7280;margin-bottom:2px;">{{ it.vendor }}</div>
 <div style="font-weight:600;margin-bottom:6px;">{{ it.description }}</div>
 {% if it.old or it.new %}<div style="font-size:14px;margin-bottom:6px;">{% if it.old %}{{ it.old }} &rarr; {% endif %}{{ it.new }}</div>{% endif %}
-<div style="font-size:14px;margin-bottom:10px;">{% if it.flag == "renewal_upcoming" %}About <strong>{{ fmt(it.annual_impact_cents) }}/year</strong> (for awareness){% else %}<strong>{{ fmt(it.monthly_impact_cents) }}/month</strong> &middot; {{ fmt(it.annual_impact_cents) }}/year{% endif %}</div>
+<div style="font-size:14px;margin-bottom:10px;">{% if it.flag == "renewal_upcoming" %}About <strong>{{ fmt(it.annual_impact_cents) }}/year</strong> (for awareness){% elif it.one_time_impact_cents is not none %}<strong>{{ fmt(it.one_time_impact_cents) }}</strong> one-time overcharge{% else %}<strong>{{ fmt(it.monthly_impact_cents) }}/month</strong> &middot; {{ fmt(it.annual_impact_cents) }}/year{% endif %}</div>
 <a href="{{ it.link }}" style="font-size:13px;color:#0f766e;margin-right:14px;">View item</a>
 <a href="{{ it.link }}&amp;action=dismiss" style="font-size:13px;color:#0f766e;margin-right:14px;">Dismiss</a>
-<a href="{{ it.link }}&amp;action=cancelled" style="font-size:13px;color:#0f766e;">I cancelled this</a>
+{% if it.one_time_impact_cents is none %}<a href="{{ it.link }}&amp;action=cancelled" style="font-size:13px;color:#0f766e;">I cancelled this</a>{% endif %}
 </td></tr>
 </table>
 {% endfor %}
