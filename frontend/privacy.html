@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=5">
+<link rel="stylesheet" href="/styles.css?v=6">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -33,7 +33,7 @@
       </div>
 
       <p>{{APP_NAME}} reads the invoices you send us and tells you when a vendor is charging you for something you shouldn't be paying for. To do that we have to handle your invoices, and invoices contain business information. This page explains, in plain language, what we collect, what we do with it, who helps us, how long we keep it and how you delete it.</p>
-      <p><strong>The short version:</strong> we use your invoices only to check your bills. We never sell your information or use it for advertising. You can delete your account and everything in it at any time, from your dashboard.</p>
+      <p><strong>The short version:</strong> we use your invoices only to check your bills. We never sell your information or use it for advertising. You can delete your invoice data at any time from your dashboard, and ask us to delete your whole account.</p>
 
       <h2>What we collect</h2>
       <h3>Information you give us</h3>
@@ -89,23 +89,31 @@
 
       <h2>How long we keep it</h2>
       <ul>
-        <li><strong>Your account and invoices:</strong> for as long as you have an account. Cancelling your subscription does not delete your data; deleting your account does.</li>
+        <li><strong>Your account and invoices:</strong> for as long as you have an account. Cancelling your subscription does not delete your data; deleting your invoice data or your account does.</li>
         <li><strong>Free audit:</strong> if you run the free audit and don't subscribe, we delete your files, results and email address 30 days after you started it.</li>
         <li><strong>Hashed IP addresses</strong> used for abuse prevention: 2 days.</li>
         <li><strong>Backups:</strong> deleted information can remain in encrypted database backups for up to 30 days until those backups are replaced.</li>
         <li><strong>Our providers</strong> keep limited records under their own policies, for example payment records at Stripe and email delivery logs at Postmark.</li>
       </ul>
 
-      <h2>Deleting your account</h2>
-      <p>You can delete your account at any time from your dashboard. When you do:</p>
+      <h2>Deleting your data</h2>
+      <p>You can delete your invoice data at any time with the <strong>Delete Data</strong> button on your dashboard. When you do:</p>
       <ul>
-        <li>your account, invoices, quotes and purchase orders, original files, line items, findings, digests, forwarding address and any free audit you ran with the same email address are deleted immediately;</li>
+        <li>your invoices, original files, line items, findings, digests, what you told us about your bills, and any free audit you ran with the same email address are deleted immediately;</li>
+        <li>your account, subscription, forwarding address and agreed prices (quotes and purchase orders) stay, and you can delete agreed prices one by one on that page;</li>
+        <li>this can't be undone. New invoices can't be compared with the ones you deleted unless you upload them again.</li>
+      </ul>
+      <h2>Deleting your account</h2>
+      <p>To delete your whole account, email <a href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a> from the email address on the account. We'll delete it within 30 days and confirm by email. When we do:</p>
+      <ul>
+        <li>your account, invoices, quotes and purchase orders, original files, line items, findings, digests, forwarding address and any free audit you ran with the same email address are deleted;</li>
         <li>if you have a subscription, it is cancelled at the same moment, so you won't be charged again, and your saved card is removed from Stripe;</li>
         <li>this can't be undone.</li>
       </ul>
+      <p>To stop paying without deleting anything, cancel your subscription under <strong>Billing</strong> on your dashboard.</p>
 
       <h2>Your choices and rights</h2>
-      <p>You can see and correct most of your information in the app, turn off the weekly digest, and delete your account yourself. You can also ask us for a copy of your information, ask us to correct or delete it, or ask questions about how we handle it by emailing <a href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a>. We'll reply within 30 days. If you're not satisfied with our answer, you can complain to the privacy or data protection authority where you live.</p>
+      <p>You can see and correct most of your information in the app, turn off the weekly digest, and delete your invoice data yourself. You can also ask us for a copy of your information, ask us to correct or delete it, or ask questions about how we handle it by emailing <a href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a>. We'll reply within 30 days. If you're not satisfied with our answer, you can complain to the privacy or data protection authority where you live.</p>
 
       <h2>Security</h2>
       <p>All traffic to {{APP_NAME}} is encrypted (HTTPS). Invoice files are stored privately and encrypted at rest. Access to customer data is limited to the people and systems that need it to run the service. Sign-in links work once and expire after 15 minutes. No system is perfectly secure, but we work to protect your information and will tell you promptly if a breach affects it.</p>

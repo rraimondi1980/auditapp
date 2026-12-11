@@ -9,13 +9,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Public+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=5">
+<link rel="stylesheet" href="/styles.css?v=6">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <main id="main" class="page">
   <div class="container">
+    <div class="page-head">
+      <h1 class="page-head__title" id="page-title">This week</h1>
+      <div class="page-head__actions">
+        <span class="tip">
+          <button class="btn--danger btn--sm" id="delete-data" aria-describedby="delete-tip">Delete Data</button>
+          <span class="tip__box" role="tooltip" id="delete-tip">
+            <strong class="tip__title">What this does</strong>
+            Deletes every invoice you've uploaded or forwarded, the original files, and all findings and digests.
+            Your account, subscription, forwarding address and Agreed prices stay.
+            <span class="tip__warn"><strong>Warning:</strong> this can't be undone. New invoices can't be compared with the ones you delete, because they'll be gone. To compare against old invoices again, you'd have to upload them again.</span>
+          </span>
+        </span>
+        <button class="btn--secondary btn--sm hidden" id="portal">Billing</button>
+      </div>
+    </div>
     <div id="msg" class="hidden"></div>
+
+    <dialog class="dialog" id="delete-dialog" aria-labelledby="dd-title">
+      <h2 class="dialog__title" id="dd-title">Delete all your invoice data?</h2>
+      <p><strong>This deletes:</strong></p>
+      <ul class="dialog__list">
+        <li>Every invoice you've uploaded or forwarded, and the original files</li>
+        <li>All findings and weekly digests</li>
+        <li>What you've told us about your bills, like "I cancelled this"</li>
+      </ul>
+      <p><strong>This stays:</strong> your account, your subscription, your forwarding address and your Agreed prices.</p>
+      <div class="alert alert--error"><span><strong>This can't be undone.</strong> New invoices can't be compared with the ones you delete. To compare against old invoices again, you'd have to upload them again.</span></div>
+      <div id="dd-msg" class="hidden"></div>
+      <div class="row dialog__actions">
+        <button class="btn--danger" id="dd-yes">Yes, delete my invoice data</button>
+        <button class="btn--secondary" id="dd-no">Cancel</button>
+      </div>
+    </dialog>
 
     <section id="subscribe" class="panel hidden" style="max-width:620px;">
       <div class="panel__head"><h2 class="panel__title">Start checking your invoices</h2></div>
@@ -26,10 +58,6 @@
     </section>
 
     <section id="paid" class="hidden">
-      <div class="page-head">
-        <h1 class="page-head__title">This week</h1>
-        <div class="page-head__actions"><button class="btn--secondary btn--sm" id="portal">Billing</button></div>
-      </div>
       <div class="stats">
         <div class="stat"><div class="stat__label">Changes / month</div><div class="stat__value stat__value--flag" id="t-month">—</div></div>
         <div class="stat"><div class="stat__label">Changes / year</div><div class="stat__value" id="t-year">—</div></div>
@@ -62,24 +90,9 @@
       </section>
     </section>
 
-    <section class="panel panel--danger" id="delete-panel" aria-labelledby="delete-title">
-      <div class="panel__head"><h2 class="panel__title" id="delete-title">Delete your account</h2></div>
-      <div class="panel__body form-stack">
-        <p>This permanently deletes your account and everything in it: your invoices, quotes and purchase orders and the original files, line items, findings, digests, your forwarding address and any free audit you ran with this email address. If you have a subscription, it is cancelled right away, so you won't be charged again (the current month isn't refunded). This can't be undone.</p>
-        <div id="delete-msg" class="hidden"></div>
-        <form id="delete-form" class="form-row">
-          <div class="field">
-            <label for="delete-email">Type your email address to confirm</label>
-            <input type="email" id="delete-email" autocomplete="off" required>
-          </div>
-          <button type="submit" class="btn--danger">Delete my account and data</button>
-        </form>
-        <p class="small">Read how we handle your data in our <a href="/privacy.html">privacy policy</a>.</p>
-      </div>
-    </section>
   </div>
 </main>
-<script src="/app.js?v=5"></script>
+<script src="/app.js?v=6"></script>
 <script>
 (async function () {
   var msg = ID.$("#msg");
@@ -101,32 +114,32 @@
   ID.$("#portal").addEventListener("click", openPortal);
   if (ID.param("billing") === "portal") { openPortal(); }
 
-  ID.$("#delete-form").addEventListener("submit", async function (e) {
-    e.preventDefault();
-    var typed = ID.$("#delete-email").value;
-    if (typed.trim().toLowerCase() !== me.email.toLowerCase()) {
-      ID.notice(ID.$("#delete-msg"), "That doesn't match your account's email address (" + me.email + ").", true);
-      return;
-    }
-    if (!confirm("Delete your account and all your data now? This can't be undone.")) return;
-    var btn = e.target.querySelector("button");
+  // Delete Data: the hover/focus tip explains it; the dialog asks to confirm.
+  var dialog = ID.$("#delete-dialog");
+  ID.$("#delete-data").addEventListener("click", function () {
+    ID.$("#dd-msg").classList.add("hidden");
+    dialog.showModal();
+  });
+  ID.$("#dd-no").addEventListener("click", function () { dialog.close(); });
+  ID.$("#dd-yes").addEventListener("click", async function (e) {
+    var btn = e.target;
     btn.disabled = true;
     try {
-      await ID.api("/api/me", { method: "DELETE", body: { confirm_email: typed } });
-      ID.setToken(null);
-      var header = ID.$(".site-header nav");
-      if (header) header.remove();
-      ID.$("main .container").innerHTML =
-        '<div class="alert alert--success" role="status"><span>Your account and all its data have been deleted. ' +
-        'Thanks for trying ' + ID.esc(document.querySelector('meta[name="application-name"]').content) +
-        '. <a href="/">Back to the home page</a>.</span></div>';
+      var r = await ID.api("/api/me/data", { method: "DELETE" });
+      location.href = "/dashboard.html?deleted=" + encodeURIComponent(r.uploads_deleted);
     } catch (err) {
-      ID.notice(ID.$("#delete-msg"), err.message, true);
+      ID.notice(ID.$("#dd-msg"), err.message, true);
       btn.disabled = false;
     }
   });
+  if (ID.param("deleted") !== null) {
+    history.replaceState(null, "", "/dashboard.html");
+    ID.notice(msg, "Your invoice data has been deleted. Forward or upload invoices any time to start again.");
+  }
 
+  if (paid || me.subscription_status !== "none") ID.$("#portal").classList.remove("hidden");
   if (!paid) {
+    ID.$("#page-title").textContent = "Your account";
     ID.$("#subscribe").classList.remove("hidden");
     if (ID.param("checkout") === "success") setTimeout(function () { location.replace("/dashboard.html"); }, 4000);
     return;

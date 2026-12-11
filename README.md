@@ -160,6 +160,7 @@ pytest -q
 | `python3 aws_setup.py --budget-email you@example.com` (in AWS CloudShell) | Creates or reuses the S3 bucket, the app's IAM user and key, a cost budget and the AI services opt-out, then prints the AWS variables. See "External setup checklist". |
 | `python -m scripts.gen_secrets` | Prints fresh `JWT_SECRET` and `POSTMARK_INBOUND_PASSWORD` values (hex, safe inside the webhook URL). |
 | `STRIPE_SECRET_KEY=sk_test_... python -m scripts.stripe_setup --webhook-url https://<host>/api/stripe/webhook --return-url https://<host>/dashboard.html` | Creates or reuses the Stripe Product, the $75/month Price, the webhook (4 events) and a Customer Portal configuration, then prints `STRIPE_PRICE_ID` / `STRIPE_WEBHOOK_SECRET`. Run once in test mode and once in live mode. |
+| `python -m scripts.delete_account someone@example.com [--yes]` | Deletes a customer's whole account on request (customers can only delete their invoice data themselves). Without `--yes` it only shows what would go. Cancels Stripe first; run it in the Render Shell. |
 
 ## Environment variables
 

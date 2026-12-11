@@ -1,20 +1,19 @@
 import logging
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.accounts import alias_address, get_or_create_alias
 from app.config import settings
 from app.db import get_db
-from app.deletion import delete_account
+from app.deletion import delete_invoice_data
 from app.email.sender import EmailError, render, send_email
 from app.models import Customer, EmailEvent, MagicLink
 from app.models.base import utcnow
-from app.routers.billing import cancel_stripe_customer
 from app.schemas.out import customer_out
-from app.schemas.requests import CustomerUpdateIn, DeleteAccountIn, MagicLinkIn, VerifyIn
+from app.schemas.requests import CustomerUpdateIn, MagicLinkIn, VerifyIn
 from app.security import (
     MAGIC_LINK_TTL,
     client_ip,
@@ -132,16 +131,11 @@ def update_me(
     return customer_out(customer, _address_if_paid(db, customer))
 
 
-@router.delete("/me", status_code=204)
-def delete_me(
-    body: DeleteAccountIn,
-    customer: Customer = Depends(current_customer),
-    db: Session = Depends(get_db),
-):
-    """Delete the account and all its data. The customer types their email to confirm.
-    Any subscription is cancelled at Stripe first; if that fails, nothing is deleted."""
-    if body.confirm_email.strip().lower() != customer.email.lower():
-        raise HTTPException(400, "Type your account's email address exactly to confirm")
-    result = delete_account(db, customer, cancel_billing=cancel_stripe_customer)
-    log.info("account deleted: %s", result)
-    return Response(status_code=204)
+@router.delete("/me/data")
+def delete_my_data(customer: Customer = Depends(current_customer), db: Session = Depends(get_db)):
+    """The dashboard's "Delete Data" button: deletes every invoice and everything worked out from
+    them. The account, subscription, forwarding address and Agreed prices stay. Customers can't
+    delete the whole account themselves; the owner does that on request."""
+    result = delete_invoice_data(db, customer)
+    log.info("invoice data deleted for customer %s: %s", customer.id, result)
+    return {"uploads_deleted": result["uploads_deleted"]}

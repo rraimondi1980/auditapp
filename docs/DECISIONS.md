@@ -468,3 +468,21 @@ treated as invoices; agreements come in only through the Agreed prices page.
   footer) and uses smaller buttons so it stays on one row.
 - Tests blank `STRIPE_SECRET_KEY` / `STRIPE_PRICE_ID` so a key in the local `.env` is never used.
 - Assets bumped to `?v=5`.
+
+## Delete Data instead of self-serve account deletion (2026-12-11, owner request)
+
+- Customers can no longer delete their whole account themselves. `DELETE /api/me` and the
+  dashboard's "Delete your account" panel are gone. The owner deletes an account on request with
+  `python -m scripts.delete_account <email> --yes` (Render Shell); it cancels Stripe first, as
+  before. The privacy policy and terms say to email support for this ("within 30 days").
+- New red **Delete Data** button at the top of the dashboard (`DELETE /api/me/data`, any signed-in
+  customer, paid or not). Hovering or focusing it shows what it does and the warning that new
+  invoices can't be compared with deleted ones unless they're uploaded again; clicking opens a
+  confirmation dialog.
+- Deleted: invoice uploads (portal and email) and their files, invoices, line items, findings,
+  baselines, expectations ("I cancelled this", expected quantities), non-agreement review items,
+  digests, vendors no agreement uses, and free audits converted into the account or run with its
+  email. `last_invoice_received_at` is reset. Kept: account, subscription, forwarding address,
+  settings, Agreed prices (agreements, their files and review items, their vendors).
+- Cancelling without deleting is done in Billing (the Stripe portal cancels at period end).
+- Assets bumped to `?v=6`.

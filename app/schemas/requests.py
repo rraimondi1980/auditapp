@@ -103,10 +103,6 @@ class AuditStartIn(EmailIn):
     pass
 
 
-class DeleteAccountIn(BaseModel):
-    confirm_email: str = Field(max_length=320)
-
-
 class CustomerUpdateIn(BaseModel):
     name: str | None = Field(default=None, max_length=200)
     industry: str | None = None

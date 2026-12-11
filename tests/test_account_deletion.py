@@ -1,4 +1,4 @@
-"""DELETE /api/me removes the account and everything it owns (the privacy policy promises it)."""
+"""Deleting a whole account on request: `python -m scripts.delete_account <email> --yes`."""
 
 from pathlib import Path
 
@@ -21,6 +21,7 @@ from app.models import (
     Upload,
     Vendor,
 )
+from scripts.delete_account import run
 from tests.helpers import ingest
 from tests.test_audit import _audit
 
@@ -53,8 +54,7 @@ def test_delete_removes_account_data_files_and_audits(client, db, make_customer,
     headers = auth_headers(me)
     me_id, other_id = me.id, other.id
 
-    r = client.request("DELETE", "/api/me", json={"confirm_email": " ME@ex.com "}, headers=headers)
-    assert r.status_code == 204
+    assert run(db, " ME@ex.com ", yes=True) == 0
 
     db.expunge_all()
     assert db.get(Customer, me_id) is None
@@ -67,24 +67,15 @@ def test_delete_removes_account_data_files_and_audits(client, db, make_customer,
     assert client.get("/api/me", headers=headers).status_code == 401
 
 
-def test_wrong_confirmation_deletes_nothing(client, db, make_customer, auth_headers):
+def test_without_yes_or_unknown_email_deletes_nothing(db, make_customer, capsys):
     me = _customer_with_data(db, make_customer, "me@ex.com")
-    r = client.request(
-        "DELETE", "/api/me", json={"confirm_email": "nope@ex.com"}, headers=auth_headers(me)
-    )
-    assert r.status_code == 400 and "email" in r.json()["detail"]
+    assert run(db, "me@ex.com", yes=False) == 0
+    assert "Nothing deleted" in capsys.readouterr().out
+    assert run(db, "nope@ex.com", yes=True) == 1
     assert db.get(Customer, me.id) is not None and len(_stored_files()) == 2
 
 
-def test_requires_sign_in(client):
-    assert (
-        client.request("DELETE", "/api/me", json={"confirm_email": "x@ex.com"}).status_code == 401
-    )
-
-
-def test_subscription_is_cancelled_at_stripe_first(
-    client, db, make_customer, auth_headers, monkeypatch
-):
+def test_subscription_is_cancelled_at_stripe_first(db, make_customer, monkeypatch):
     import app.routers.billing as billing
 
     me = make_customer(email="me@ex.com", stripe_customer_id="cus_123")
@@ -98,13 +89,11 @@ def test_subscription_is_cancelled_at_stripe_first(
         v1 = type("V1", (), {"customers": FakeCustomers()})()
 
     monkeypatch.setattr(billing, "_stripe_client", lambda: FakeClient())
-    r = client.request(
-        "DELETE", "/api/me", json={"confirm_email": "me@ex.com"}, headers=auth_headers(me)
-    )
-    assert r.status_code == 204 and deleted == ["cus_123"]
+    assert run(db, "me@ex.com", yes=True) == 0 and deleted == ["cus_123"]
+    assert db.get(Customer, me.id) is None
 
 
-def test_stripe_failure_deletes_nothing(client, db, make_customer, auth_headers, monkeypatch):
+def test_stripe_failure_deletes_nothing(db, make_customer, monkeypatch):
     import app.routers.billing as billing
 
     me = make_customer(email="me@ex.com", stripe_customer_id="cus_123")
@@ -118,11 +107,10 @@ def test_stripe_failure_deletes_nothing(client, db, make_customer, auth_headers,
         "_stripe_client",
         lambda: type("C", (), {"v1": type("V", (), {"customers": Boom()})()})(),
     )
-    r = client.request(
-        "DELETE", "/api/me", json={"confirm_email": "me@ex.com"}, headers=auth_headers(me)
-    )
-    assert r.status_code == 502 and "nothing was deleted" in r.json()["detail"]
-    db.expire_all()
+    with pytest.raises(HTTPException) as exc:
+        run(db, "me@ex.com", yes=True)
+    assert exc.value.status_code == 502 and "nothing was deleted" in exc.value.detail
+    db.rollback()
     assert db.get(Customer, me.id) is not None
 
 
@@ -138,7 +126,7 @@ def test_stripe_not_configured_blocks_delete_for_billed_accounts(db, make_custom
     assert db.get(Customer, me.id) is not None
 
 
-def test_admin_who_resolved_reviews_can_delete(client, db, make_customer, auth_headers):
+def test_admin_who_resolved_reviews_can_be_deleted(db, make_customer):
     admin = make_customer(email="admin@ex.com", is_admin=True)
     owner = _customer_with_data(db, make_customer, "owner@ex.com")
     item = ReviewItem(
@@ -146,10 +134,7 @@ def test_admin_who_resolved_reviews_can_delete(client, db, make_customer, auth_h
     )
     db.add(item)
     db.commit()
-    r = client.request(
-        "DELETE", "/api/me", json={"confirm_email": "admin@ex.com"}, headers=auth_headers(admin)
-    )
-    assert r.status_code == 204
+    assert run(db, "admin@ex.com", yes=True) == 0
     db.expire_all()
     assert db.get(ReviewItem, item.id).resolved_by is None
     assert db.get(Customer, owner.id) is not None
