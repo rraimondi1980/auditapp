@@ -486,3 +486,13 @@ treated as invoices; agreements come in only through the Agreed prices page.
   settings, Agreed prices (agreements, their files and review items, their vendors).
 - Cancelling without deleting is done in Billing (the Stripe portal cancels at period end).
 - Assets bumped to `?v=6`.
+
+## Sharper look (2026-12-11, owner request)
+
+- Owner picked "Option C: sharp modern" from a preview of four font sets: Geist for headings and
+  text, Geist Mono for codes and small labels (replacing Newsreader, Public Sans and DM Mono).
+  Money uses Geist with tabular figures. The `--serif` variable keeps its name but now holds Geist.
+- Raised 3D buttons (gradient, light top edge, drop shadow; lift on hover, press on click; no
+  motion under reduced-motion), layered shadows on cards, panels and number tiles, a frosted
+  sticky header (anchor links offset with `scroll-padding-top`), and a soft focus ring on inputs.
+- Assets bumped to `?v=7`.

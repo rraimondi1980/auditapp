@@ -16,3 +16,4 @@
 - 2026-12-11 (owner request): Agreed prices. Quotes, POs and contracts uploaded or typed in, confirmed by the customer, matched to invoices by PO/quote number or the one open agreement; four new checks with one-time amounts; digest, dashboard and admin review support; migration d4a91c7e3b25. Tested end to end with Textract on a generated quote and invoice. 170 tests green.
 - 2026-12-11 (owner request): visible Sign up button and a Create account / Sign in form; Stripe test mode set up (product, price, webhook, portal) and keys added to Render.
 - 2026-12-11 (owner request): Delete Data button (invoice data only) replaces self-serve account deletion; scripts/delete_account.py for requests. 173 tests green.
+- 2026-12-11 (owner request): sharper look: Geist fonts, 3D buttons, raised cards, sticky frosted header.
