@@ -1,11 +1,12 @@
+import uuid
 from datetime import timedelta
 from pathlib import Path
 
 from sqlalchemy import select
 
-from app.audit import cleanup_unconverted, convert_leads_for, spend_lines
+from app.audit import cleanup_unconverted, convert_leads_for, finish_unanswered, spend_lines
 from app.email.sender import OUTBOX
-from app.models import AuditLead, Customer, Invoice, Upload
+from app.models import AuditLead, Customer, Diff, Expectation, Invoice, Upload
 from app.models.base import utcnow
 from tests.helpers import drain_worker
 
@@ -15,7 +16,9 @@ HEADER = (
 )
 
 
-def _audit(client, csv_rows: str, email="lead@example.com", industry="dental") -> dict:
+def _audit(client, csv_rows: str, email="lead@example.com", industry="dental", use=None) -> dict:
+    """Run a free audit. use: {item description: how many they use}, "skip", or None to stop at
+    the question (items not in the dict are all in use)."""
     token = client.post("/api/audit/start", json={"email": email, "industry": industry}).json()[
         "audit_token"
     ]
@@ -24,6 +27,20 @@ def _audit(client, csv_rows: str, email="lead@example.com", industry="dental") -
     assert client.post(f"/api/audit/{token}/finish").status_code == 202
     drain_worker()
     result = client.get(f"/api/audit/{token}").json()
+    if use is not None:
+        assert result["status"] == "asking"
+        answers = (
+            []
+            if use == "skip"
+            else [
+                {"id": s["id"], "used": use.get(s["description"], s["quantity"])}
+                for s in result["seats"]
+            ]
+        )
+        r = client.post(f"/api/audit/{token}/usage", json={"answers": answers})
+        assert r.status_code == 200, r.text
+        assert r.json() == {"status": "done"}
+        result = client.get(f"/api/audit/{token}").json()
     result["token"] = token
     return result
 
@@ -61,7 +78,7 @@ def test_usd_and_cad_invoices_produce_separate_totals(client):
         "Adobe,A-1,2026-11-03,Adobe Acrobat Pro,2,20.00,40.00,monthly,USD\n"
         "AppFolio,AF-1,2026-11-04,AppFolio Property Manager,1,300.00,300.00,monthly,CAD\n"
     )
-    r = _audit(client, rows)
+    r = _audit(client, rows, use={})
     assert r["recurring_monthly_cents"] == {"USD": 4000, "CAD": 30000}
     assert r["vendor_count"] == 2
 
@@ -93,7 +110,7 @@ def test_overpayment_counts_duplicates_and_price_increases_only(client):
         "Microsoft,M-1,2026-10-01,Microsoft 365 Business Premium,10,22.00,220.00,monthly,USD\n"
         "Microsoft,M-2,2026-11-01,Microsoft 365 Business Premium,15,22.00,330.00,monthly,USD\n"
     )
-    r = _audit(client, rows)
+    r = _audit(client, rows, use={})
     assert r["overpayment_cents"] == 2000 + 4900
     assert r["counts"] == {"price_increase": 1, "duplicate_charge": 1, "seat_jump": 1}
     # Never line-level details before subscribing.
@@ -104,8 +121,11 @@ def test_overpayment_counts_duplicates_and_price_increases_only(client):
         "recurring_monthly_cents",
         "vendor_count",
         "cta_url",
+        "usage",
+        "seats",
         "token",
     }
+    assert r["seats"] == []
     mail = OUTBOX[-1]
     assert mail.to == "lead@example.com"
     assert "across 3 vendors" in mail.text
@@ -138,6 +158,118 @@ def test_audit_customer_cannot_log_in(client, db):
 
     headers = {"Authorization": f"Bearer {create_jwt(audit_customer.id)}"}
     assert client.get("/api/me", headers=headers).status_code == 401
+
+
+# --- "How many do you actually use?" ----------------------------------------------------------
+
+SEATS = (
+    "Microsoft,M-1,2026-10-01,Microsoft 365 Business Premium,12,22.00,264.00,monthly,USD\n"
+    "Microsoft,M-2,2026-11-01,Microsoft 365 Business Premium,12,22.00,264.00,monthly,USD\n"
+)
+M365 = "Microsoft 365 Business Premium"
+
+
+def test_audit_asks_how_many_and_shows_only_what_is_billed(client):
+    rows = SEATS + (
+        "Zoom,Z-1,2026-11-05,Zoom Workplace Pro,1,100.00,100.00,monthly,USD\n"  # just one
+        "Clio,C-1,2026-11-01,Training session,3,50.00,150.00,one-time,USD\n"  # not recurring
+        "Clio,C-1,2026-11-01,Clio Manage hours,2.5,50.00,125.00,monthly,USD\n"  # not whole
+        "Twilio,T-1,2026-11-01,Text messages,4000,0.01,40.00,monthly,USD\n"  # metered
+    )
+    sent = len(OUTBOX)
+    r = _audit(client, rows)
+    assert r["status"] == "asking"
+    assert [{k: v for k, v in s.items() if k != "id"} for s in r["seats"]] == [
+        {"vendor": "Microsoft", "description": M365, "quantity": 12}
+    ]
+    # Nothing about the result yet, and no email.
+    assert r["overpayment_cents"] is None and r["counts"] == {}
+    assert r["recurring_monthly_cents"] == {}
+    assert len(OUTBOX) == sent
+
+
+def test_unused_seats_count_once_for_the_latest_bill(client, db):
+    r = _audit(client, SEATS, use={M365: 8})
+    assert r["overpayment_cents"] == 4 * 2200  # not once per invoice
+    assert r["counts"] == {"ghost_charge": 1}
+    assert r["usage"] == "answered" and r["seats"] == []
+    assert "Potential overpayment found: $88" in OUTBOX[-1].text
+    assert "aren't counted here" not in OUTBOX[-1].text
+    exp = db.scalar(select(Expectation))
+    assert exp.kind == "expected_quantity" and exp.expected_quantity == 8
+
+
+def test_unused_seats_replace_the_seat_jump_on_the_same_bill(client):
+    rows = (
+        "Microsoft,M-1,2026-10-01,Microsoft 365 Business Premium,10,22.00,220.00,monthly,USD\n"
+        "Microsoft,M-2,2026-11-01,Microsoft 365 Business Premium,15,22.00,330.00,monthly,USD\n"
+    )
+    r = _audit(client, rows, use={M365: 9})
+    assert r["counts"] == {"ghost_charge": 1}
+    assert r["overpayment_cents"] == 6 * 2200
+
+
+def test_price_rise_on_unused_seats_is_not_counted_twice(client):
+    rows = (
+        "Microsoft,M-1,2026-10-01,Microsoft 365 Business Premium,10,20.00,200.00,monthly,USD\n"
+        "Microsoft,M-2,2026-11-01,Microsoft 365 Business Premium,10,25.00,250.00,monthly,USD\n"
+    )
+    r = _audit(client, rows, use={M365: 6})
+    # $5 more on all 10, plus 4 unused at the old $20.
+    assert r["overpayment_cents"] == 5000 + 8000
+    assert r["counts"] == {"price_increase": 1, "ghost_charge": 1}
+
+
+def test_skipping_still_gives_a_result_and_can_be_answered_later(client):
+    sent = len(OUTBOX)
+    r = _audit(client, SEATS, use="skip")
+    assert r["status"] == "done" and r["usage"] == "skipped"
+    assert r["overpayment_cents"] == 0
+    assert "you haven't told us how many you use" in OUTBOX[-1].text
+    url = f"/api/audit/{r['token']}/usage"
+    answers = [{"id": r["seats"][0]["id"], "used": 0}]
+    assert client.post(url, json={"answers": answers}).json() == {"status": "done"}
+    after = client.get(f"/api/audit/{r['token']}").json()
+    assert after["overpayment_cents"] == 12 * 2200 and after["seats"] == []
+    assert client.post(url, json={"answers": answers}).status_code == 409  # answered already
+    assert len(OUTBOX) == sent + 1  # the result is emailed once
+
+
+def test_unanswered_audit_finishes_after_30_minutes(client, db):
+    r = _audit(client, SEATS)
+    assert finish_unanswered(db, utcnow() + timedelta(minutes=29)) == 0
+    assert finish_unanswered(db, utcnow() + timedelta(minutes=31)) == 1
+    assert finish_unanswered(db, utcnow() + timedelta(minutes=31)) == 0
+    after = client.get(f"/api/audit/{r['token']}").json()
+    assert after["status"] == "done" and after["usage"] == "no_reply"
+    assert after["recurring_monthly_cents"] == {"USD": 26400}
+    assert "you haven't told us how many you use" in OUTBOX[-1].text
+
+
+def test_usage_answers_are_checked(client):
+    r = _audit(client, SEATS)
+    url = f"/api/audit/{r['token']}/usage"
+    good = r["seats"][0]["id"]
+    assert client.post(url, json={"answers": [{"id": good, "used": -1}]}).status_code == 422
+    other = [{"id": good, "used": 3}, {"id": str(uuid.uuid4()), "used": 1}]
+    assert client.post(url, json={"answers": other}).status_code == 400
+    # The bad request saved nothing.
+    assert client.get(f"/api/audit/{r['token']}").json()["status"] == "asking"
+    assert client.post("/api/audit/nope/usage", json={"answers": []}).status_code == 404
+    single = _audit(client, "Zoom,Z-1,2026-11-05,Zoom Pro,1,10.00,10.00,monthly,USD\n")
+    assert single["status"] == "done" and single["usage"] == "nothing_to_ask"
+    url = f"/api/audit/{single['token']}/usage"
+    assert client.post(url, json={"answers": []}).status_code == 409
+
+
+def test_usage_answers_move_to_the_account(client, db, make_customer):
+    _audit(client, SEATS, email="pay@ex.com", use={M365: 8})
+    real = make_customer(email="pay@ex.com", status="none")
+    assert convert_leads_for(db, real) == 1
+    db.commit()
+    assert db.scalar(select(Expectation)).customer_id == real.id
+    ghost = db.scalar(select(Diff).where(Diff.flag == "ghost_charge"))
+    assert ghost.customer_id == real.id and ghost.status == "published"
 
 
 # --- conversion and cleanup ------------------------------------------------------------------

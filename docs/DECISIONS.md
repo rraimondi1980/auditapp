@@ -496,3 +496,40 @@ treated as invoices; agreements come in only through the Agreed prices page.
   motion under reduced-motion), layered shadows on cards, panels and number tiles, a frosted
   sticky header (anchor links offset with `scroll-padding-top`), and a soft focus ring on inputs.
 - Assets bumped to `?v=7`.
+
+## "How many do you actually use?" in the free audit (2026-12-22, owner request)
+
+- A bill can't show unused seats, so the audit asks. After the invoices are processed the lead goes
+  to status `asking` (Text column, no migration) if any active recurring item has a whole quantity
+  from 2 to 1000 (above that it's metered, not a headcount). Up to 12 items, costliest first.
+  Otherwise it finishes straight away as before.
+- `GET /api/audit/{token}` returns `seats` (id, vendor, item, billed quantity) while the question is
+  open. This is the one exception to "no line-level details before subscribing": it's what the
+  visitor's own bill says, not a finding.
+- `POST /api/audit/{token}/usage` takes `{answers: [{id, used}]}`; no answers means skip (20/h per
+  IP). An answer below the billed quantity saves an `expected_quantity` expectation dated on the
+  latest invoice and a `ghost_charge` on it, replacing that invoice's `seat_jump` (locked decision
+  2). Both move to the account on conversion.
+- The headline overpayment now includes unused seats, counted once for the latest bill (we don't
+  know how long they've been empty) and at the price before any increase already counted.
+- No answer after 30 minutes: the worker finishes the audit and emails the result, saying unused
+  seats aren't counted. After a skip or timeout the visitor can still answer on the result page; the
+  page updates but the result is emailed only once. The email doesn't link to the audit page, in
+  case the address was mistyped.
+- `findings_summary.usage` records `answered`, `skipped`, `no_reply` or `nothing_to_ask`.
+
+## "Empty Chairs" look (2026-12-22, owner's choice of four samples)
+
+- Replaces the "sharper look": yellow bands, near-black ink, white pages, Archivo (wide for
+  headings), thick rules instead of boxed cards, no shadows. Red means money that may be lost.
+- `styles.css` was rewritten for every page except the landing page, which has its own
+  `landing.css`. `art.js` holds the drawings (one per finding type, and rows of chairs).
+- Landing headline: "Stop paying for empty chairs." Every made-up number is labelled "Example". The
+  example van is $650 once, not a month, so the total reads "$810 on one month of bills".
+- On phones the landing header keeps Sign in and Sign up, and tables become labelled lists
+  (`labelTables` in app.js reads the column headings; `data-lead` picks the row's title column).
+- The browser's own prompt/confirm/alert boxes are replaced by `ID.ask` and `ID.notice`.
+- Dashboard: the total is the page heading, the largest findings stand on the strip with the
+  forwarding address, and big amounts are whole dollars (exact amounts are in the list).
+- All emails use the same look (`_layout.html.j2`, `_parts.html.j2`).
+- Assets bumped to `?v=8`.

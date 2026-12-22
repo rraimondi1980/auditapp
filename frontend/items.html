@@ -5,26 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="application-name" content="{{APP_NAME}}">
 <title>Items · {{APP_NAME}}</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23FFC629'/%3E%3Cg fill='%23D22F1B'%3E%3Crect x='8' y='4' width='16' height='15' rx='3.5'/%3E%3Crect x='14.7' y='18' width='2.6' height='7'/%3E%3Cpath d='M8 27c1.6-2.6 4.6-3.4 8-3.4s6.4.8 8 3.4z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="/styles.css?v=8">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <main id="main" class="page">
-  <div class="container">
+  <div class="band"><div class="container">
     <div class="page-head">
       <div>
         <h1 class="page-head__title">What you're billed for</h1>
         <p class="page-head__sub">Every recurring line item we've seen, per vendor. Tell us what's true so we can catch ghost charges: mark items you cancelled, or how many seats or devices you actually use.</p>
       </div>
+      <p class="bignum hidden" id="total"></p>
     </div>
+  </div></div>
+  <div class="container body">
     <div id="msg" class="hidden"></div>
     <div class="panel">
       <div class="table-wrap">
-        <table class="table">
+        <table class="table table--items" data-lead="1">
           <thead><tr><th>Vendor</th><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th>Billing</th><th class="num">Monthly</th><th>Renews</th><th></th></tr></thead>
           <tbody id="rows"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
         </table>
@@ -32,7 +35,8 @@
     </div>
   </div>
 </main>
-<script src="/app.js?v=7"></script>
+<script src="/art.js?v=8"></script>
+<script src="/app.js?v=8"></script>
 <script>
 (async function () {
   var msg = ID.$("#msg");
@@ -44,7 +48,15 @@
     if (e.kind === "billing_interval") {
       return "Billed " + (e.billing_interval === "custom" ? "every " + e.interval_months + " months" : CHOICE_TEXT[e.billing_interval]) + " (set by you)";
     }
-    return "You use " + e.expected_quantity;
+    return "You use " + Number(e.expected_quantity);
+  }
+
+  /** Show the seats as chairs once the customer has said how many they use. */
+  function seats(it) {
+    var e = it.expectations.find(function (x) { return x.kind === "expected_quantity"; }), q = Number(it.quantity);
+    if (!e || !(q > 0 && q <= 60) || q % 1) return "";
+    var used = Math.min(q, Math.floor(Number(e.expected_quantity))), extra = q - used;
+    return ART.seats(q, used) + '<p class="seatnote">' + (extra ? "<b>" + extra + " unused: " + ID.money(extra * it.unit_price_cents) + "</b>" + (it.billing_interval === "month" ? " a month" : " each time you're billed") : "All in use") + "</p>";
   }
 
   async function load() {
@@ -52,6 +64,9 @@
     var tbody = ID.$("#rows");
     if (!items.length) { tbody.innerHTML = '<tr><td colspan="8"><div class="empty">No items yet. <a href="/invoices.html">Upload</a> or forward an invoice to get started.</div></td></tr>'; return; }
     tbody.innerHTML = "";
+    var sum = items.reduce(function (t, i) { return t + (i.status === "absent" ? 0 : i.monthly_cost_cents); }, 0);
+    ID.$("#total").innerHTML = "<b>" + ID.moneyWhole(sum) + "</b><span>a month, across " + items.filter(function (i) { return i.status !== "absent"; }).length + " items</span>";
+    ID.$("#total").classList.remove("hidden");
     items.forEach(function (it) {
       var tr = document.createElement("tr");
       var exps = it.expectations.map(function (e) {
@@ -59,8 +74,8 @@
       }).join(" ");
       tr.innerHTML =
         "<td>" + ID.esc(it.vendor) + "</td>" +
-        "<td>" + ID.esc(it.description) + (it.status === "absent" ? ' <span class="badge">not on last invoice</span>' : "") +
-        (exps ? '<div class="row" style="gap:6px;margin-top:6px;">' + exps + "</div>" : "") + "</td>" +
+        "<td><span class=\"strong\">" + ID.esc(it.description) + "</span>" + (it.status === "absent" ? ' <span class="badge">not on last invoice</span>' : "") +
+        seats(it) + (exps ? '<div class="row" style="gap:6px;margin-top:6px;">' + exps + "</div>" : "") + "</td>" +
         '<td class="num">' + ID.esc(it.quantity) + "</td>" +
         '<td class="num">' + ID.money(it.unit_price_cents) + "</td>" +
         "<td>" + ID.intervalSelect(it.billing_interval, it.interval_months) + "</td>" +
@@ -68,11 +83,11 @@
         '<td class="mono">' + ID.esc(it.renewal_date || "") + "</td>" +
         '<td><div class="row" style="gap:6px;flex-wrap:nowrap;">' +
         '<button class="btn--secondary btn--sm" data-act="cancel">I cancelled this</button>' +
-        '<button class="btn--secondary btn--sm" data-act="qty">I only use N</button></div></td>';
+        '<button class="btn--secondary btn--sm" data-act="qty">I use fewer</button></div></td>';
       var sel = tr.querySelector("select.interval");
       var previous = sel.value;
       sel.addEventListener("change", async function () {
-        var body = ID.intervalBody(sel.value, it.interval_months);
+        var body = await ID.intervalBody(sel.value, it.interval_months);
         if (!body) { sel.value = previous; return; }
         body.vendor_id = it.vendor_id;
         body.fingerprint = it.fingerprint;
@@ -89,7 +104,7 @@
         load();
       });
       tr.querySelector('[data-act="qty"]').addEventListener("click", async function () {
-        var n = prompt("How many of \"" + it.description + "\" do you actually use?", it.quantity);
+        var n = await ID.ask({ title: "How many do you actually use?", text: it.description + ": you're billed for " + it.quantity + ".", value: it.quantity, ok: "Save" });
         if (n === null || n.trim() === "" || isNaN(Number(n))) return;
         await ID.api("/api/expectations", { body: { vendor_id: it.vendor_id, fingerprint: it.fingerprint, kind: "expected_quantity", expected_quantity: Number(n), effective_on: new Date().toISOString().slice(0, 10) } });
         ID.notice(msg, "Saved. We'll flag any billing above " + n + ".");

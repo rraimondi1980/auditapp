@@ -86,12 +86,6 @@
     return (m && m.content) || "";
   }
 
-  var LOGO =
-    '<svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">' +
-    '<rect width="30" height="30" rx="7" fill="#0E1A2B"/>' +
-    '<path d="M8.5 10h13M8.5 15h9.5M8.5 20h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>' +
-    '<circle cx="20.5" cy="20" r="2.4" fill="#FF6B5E"/></svg>';
-
   var FLAG_LABELS = {
     ghost_charge: "Ghost charge",
     price_increase: "Price increase",
@@ -131,8 +125,8 @@
     header.className = "site-header";
     header.innerHTML =
       '<div class="container site-header__inner">' +
-      '<a class="brand" href="/dashboard.html">' + LOGO + '<span class="brand__name">' + esc(brandName()) + '</span></a>' +
-      '<nav class="nav" aria-label="Main">' + nav +
+      '<a class="brand" href="/dashboard.html"><span class="brand__name">' + esc(brandName()) + '</span></a>' +
+      '<nav class="nav" aria-label="Main"><span class="navlinks">' + nav + "</span>" +
       '<span class="site-header__user"><span class="small">' + esc(me.email) + '</span>' +
       '<button class="btn--secondary btn--sm" id="signout">Sign out</button></span></nav></div>';
     var skip = $(".skip-link");
@@ -142,7 +136,7 @@
       var footer = document.createElement("footer");
       footer.className = "site-footer";
       footer.innerHTML =
-        '<div class="container site-footer__inner"><span class="small">' + esc(brandName()) + "</span>" +
+        '<div class="container site-footer__inner"><span class="brand__name">' + esc(brandName()) + "</span>" +
         '<nav class="footer-nav" aria-label="Footer"><a href="/privacy.html">Privacy</a>' +
         '<a href="/terms.html">Terms</a></nav></div>';
       main.after(footer);
@@ -188,17 +182,61 @@
   }
 
   /** Turn a picked choice into an API body; asks for the length when "custom". null = cancelled. */
-  function intervalBody(choice, months) {
+  async function intervalBody(choice, months) {
     if (choice !== "custom") return { billing_interval: choice };
-    var n = prompt("Billed every how many months? (1-120)", months || 6);
+    var n = await ask({
+      title: "How often is this billed?", text: "Enter the number of months between bills, from 1 to 120.",
+      value: months || 6, ok: "Save"
+    });
     if (n === null) return null;
     n = parseInt(n, 10);
-    if (!(n >= 1 && n <= 120)) { alert("Enter a whole number of months from 1 to 120."); return null; }
+    if (!(n >= 1 && n <= 120)) { notice($("#msg"), "Enter a whole number of months from 1 to 120.", true); return null; }
     return { billing_interval: "custom", interval_months: n };
   }
 
+  /** Question box in the site's own look (instead of prompt / confirm).
+   *  {title, text, value, ok, danger} -> the typed text (or true when there's no value), or null if cancelled. */
+  function ask(o) {
+    return new Promise(function (done) {
+      var d = document.createElement("dialog");
+      d.className = "dialog";
+      d.setAttribute("aria-labelledby", "ask-title");
+      d.innerHTML = '<form method="dialog"><h2 class="dialog__title" id="ask-title">' + esc(o.title) + "</h2>" +
+        (o.text ? "<p>" + esc(o.text) + "</p>" : "") +
+        (o.value !== undefined ? '<input type="text" aria-labelledby="ask-title" value="' + esc(o.value) + '">' : "") +
+        '<div class="row dialog__actions"><button value="ok"' + (o.danger ? ' class="btn--danger"' : "") + ">" + esc(o.ok || "OK") + "</button>" +
+        '<button type="button" class="btn--secondary" data-no>Cancel</button></div></form>';
+      document.body.appendChild(d);
+      var input = $("input", d);
+      $("[data-no]", d).addEventListener("click", function () { d.close(""); });
+      d.addEventListener("close", function () {
+        done(d.returnValue === "ok" ? (input ? input.value : true) : null);
+        d.remove();
+      });
+      d.showModal();
+      if (input) input.select();
+    });
+  }
+
+  /** On phones each table row becomes a labelled list (styles.css); the labels are the column
+   *  headings. The table's data-lead is the column that heads each row (0 if left out). */
+  function labelTables() {
+    document.querySelectorAll("table.table").forEach(function (t) {
+      if (!t.tHead) return;
+      var heads = [].map.call(t.tHead.rows[0].cells, function (c) { return c.textContent.trim(); });
+      [].forEach.call(t.tBodies[0].rows, function (r) {
+        [].forEach.call(r.cells, function (c, i) {
+          if (c.colSpan > 1 || !heads[i] || heads[i] === "Remove" || c.hasAttribute("data-label")) return;
+          c.setAttribute("data-label", heads[i]);
+          if (i === Number(t.dataset.lead || 0) && !c.querySelector("input")) c.classList.add("lead");
+        });
+      });
+    });
+  }
+  new MutationObserver(labelTables).observe(document.documentElement, { childList: true, subtree: true });
+
   window.ID = {
-    api: api, money: money, moneyWhole: moneyWhole, esc: esc, param: param, $: $,
+    api: api, ask: ask, money: money, moneyWhole: moneyWhole, esc: esc, param: param, $: $,
     notice: notice, getToken: getToken, setToken: setToken, renderShell: renderShell,
     segment: segment, FLAG_LABELS: FLAG_LABELS, intervalSelect: intervalSelect,
     intervalBody: intervalBody

@@ -1,4 +1,5 @@
-"""Free audit (no auth). Never returns line-level details before the visitor subscribes."""
+"""Free audit (no auth). Never returns findings line by line before the visitor subscribes. The one
+thing it reads back is what their bills charge for by the seat, to ask how many they use."""
 
 from datetime import timedelta
 
@@ -6,12 +7,20 @@ from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.audit import MAX_AUDIT_FILES, result_payload
+from app.audit import (
+    MAX_AUDIT_FILES,
+    finish_audit,
+    lock_lead,
+    record_usage,
+    result_payload,
+    usage_open,
+    usage_questions,
+)
 from app.db import get_db
 from app.models import AuditLead, Customer, Upload
 from app.models.base import utcnow
 from app.routers.invoices import accept_files
-from app.schemas.requests import AuditStartIn
+from app.schemas.requests import AuditStartIn, AuditUsageIn
 from app.security import client_ip, ip_hash, new_public_token, rate_limit
 
 router = APIRouter(prefix="/api/audit", tags=["audit"])
@@ -93,12 +102,32 @@ def finish(audit_token: str, request: Request, db: Session = Depends(get_db)):
     return {"status": lead.status}
 
 
+@router.post("/{audit_token}/usage")
+def usage(audit_token: str, body: AuditUsageIn, request: Request, db: Session = Depends(get_db)):
+    """Answers to "How many do you actually use?". No answers at all means skip."""
+    rate_limit(db, f"audit:usage:{ip_hash(client_ip(request))}", 20, HOUR)
+    lead = lock_lead(db, _lead(db, audit_token).id)
+    if lead is None or not usage_open(lead):
+        raise HTTPException(409, "This audit isn't waiting for an answer")
+    if not body.answers:
+        if lead.status == "asking":
+            finish_audit(db, lead, usage="skipped")
+        return {"status": lead.status}
+    try:
+        record_usage(db, lead, {a.id: a.used for a in body.answers})
+    except KeyError:
+        raise HTTPException(400, "That item isn't part of this audit") from None
+    finish_audit(db, lead, usage="answered")
+    return {"status": lead.status}
+
+
 @router.get("/{audit_token}")
 def result(audit_token: str, request: Request, db: Session = Depends(get_db)):
     rate_limit(db, f"audit:poll:{ip_hash(client_ip(request))}", 600, HOUR)
     lead = _lead(db, audit_token)
     db.commit()
     payload = result_payload(lead)
+    payload["seats"] = usage_questions(db, lead)
     if lead.status != "done":
         payload.update(overpayment_cents=None, counts={}, recurring_monthly_cents={})
     return payload

@@ -4,16 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&amp;display=swap">
 </head>
-<body style="margin:0;padding:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2933;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;">
-<tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:8px;">
-<tr><td style="padding:20px 24px;border-bottom:1px solid #e5e7eb;font-size:18px;font-weight:700;color:#0f5132;">{{ app_name }}</td></tr>
-<tr><td style="padding:24px;font-size:15px;line-height:1.5;">
+<body style="margin:0;padding:0;background:#ffffff;font-family:Archivo,Arial,sans-serif;color:#1C1712;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;">
+<tr><td style="background:#FFC629;padding:22px 24px 30px;">
+<div style="font-size:17px;font-weight:800;">{{ app_name }}</div>
+<h1 style="margin:26px 0 0;font-size:{% block headsize %}32px{% endblock %};line-height:1.12;font-weight:900;letter-spacing:-1px;color:#1C1712;">{% block heading %}{{ title }}{% endblock %}</h1>
+</td></tr>
+{% block strip %}{% endblock %}
+<tr><td style="padding:26px 24px 30px;font-size:17px;line-height:1.5;">
 {% block body %}{% endblock %}
 </td></tr>
-<tr><td style="padding:16px 24px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;">
+<tr><td style="padding:18px 24px 28px;border-top:2px solid #DAD5CE;font-size:14px;line-height:1.6;color:#5F554A;">
 {% block footer %}{{ app_name }}: find the charges you shouldn't be paying.{% endblock %}
 </td></tr>
 </table>

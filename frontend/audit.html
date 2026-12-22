@@ -5,66 +5,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="application-name" content="{{APP_NAME}}">
 <title>Free invoice audit · {{APP_NAME}}</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23FFC629'/%3E%3Cg fill='%23D22F1B'%3E%3Crect x='8' y='4' width='16' height='15' rx='3.5'/%3E%3Crect x='14.7' y='18' width='2.6' height='7'/%3E%3Cpath d='M8 27c1.6-2.6 4.6-3.4 8-3.4s6.4.8 8 3.4z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="/styles.css?v=8">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="container site-header__inner">
     <a class="brand" href="/">
-      <svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect width="30" height="30" rx="7" fill="#0E1A2B"/><path d="M8.5 10h13M8.5 15h9.5M8.5 20h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="20.5" cy="20" r="2.4" fill="#FF6B5E"/></svg>
       <span class="brand__name">{{APP_NAME}}</span>
     </a>
   </div>
 </header>
 <main id="main" class="page">
-  <div class="container container--narrow">
-    <div class="page-head"><h1 class="page-head__title">Free invoice audit</h1></div>
+  <div class="band"><div class="container">
+    <div class="page-head"><div>
+      <h1 class="page-head__title" id="title" tabindex="-1">Free audit</h1>
+      <p class="page-head__sub" id="sub" role="status"></p>
+    </div></div>
+  </div></div>
+  <div class="container body">
     <div id="msg" class="hidden"></div>
 
-    <section id="step-email" class="card hidden">
-      <form id="email-form" class="form-stack">
-        <p>Enter your email to start. We'll send the result there.</p>
-        <div class="form-row">
-          <div class="field">
-            <input type="email" id="email" required placeholder="you@company.com" aria-label="Email address" autocomplete="email">
-          </div>
-          <button type="submit">Start</button>
+    <section id="step-email" class="audit audit__start hidden">
+      <form id="email-form">
+        <label for="email">Email address</label>
+        <div class="form-row" style="margin-top:8px;">
+          <div class="field"><input type="email" id="email" required placeholder="you@company.com" autocomplete="email"></div>
+          <button type="submit">Start free audit</button>
+        </div>
+        <p class="small" style="margin-top:10px;">Used only to check your bills. One email, no spam.</p>
+      </form>
+    </section>
+
+    <section id="step-upload" class="audit form-stack hidden">
+      <label class="dropzone" id="drop" for="files">
+        <span id="drop-art" aria-hidden="true"></span>
+        <span class="dropzone__title">Drop invoice files here</span>
+        <span class="small">or click to choose files</span>
+        <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.csv,.xlsx" class="sr-only">
+      </label>
+      <div class="hidden" id="file-panel">
+        <div class="table-wrap"><table id="file-table" class="table"><thead><tr><th>File</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="audit__go"><button id="finish" class="btn--lg" disabled>Run my audit</button></div>
+      <p class="small">Your files are used only for this audit. If you don't subscribe, we delete them, your results and your email address after 30 days. By uploading you agree to our <a href="/terms.html">terms of service</a> and <a href="/privacy.html">privacy policy</a>.</p>
+    </section>
+
+    <section id="step-wait" class="audit hidden">
+      <p class="audit__lead">If you stay, we may have one quick question: how many of your seats and devices you actually use.</p>
+    </section>
+
+    <section id="step-seats" class="audit hidden">
+      <form id="seats-form">
+        <ul class="uses" id="uses"></ul>
+        <div class="audit__go" style="margin-top:28px;">
+          <button type="submit" class="btn--lg" id="seats-ok">See my result</button>
+          <button type="button" class="btn--link" id="seats-skip">Skip this question</button>
         </div>
       </form>
     </section>
 
-    <section id="step-upload" class="hidden form-stack">
-      <p class="muted">Upload about 3 months of invoices from your vendors: PDF, PNG, JPG, CSV or Excel (XLSX). Up to <span id="max">12</span> files, 10 MB each.</p>
-      <label class="dropzone" id="drop" for="files">
-        <span class="dropzone__title">Drop invoice files here</span>
-        <span class="small">or click to choose files</span>
-        <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.csv,.xlsx" class="hidden">
-      </label>
-      <p class="small">Your files are used only for this audit. If you don't subscribe, we delete them, your results and your email address after 30 days. By uploading you agree to our <a href="/terms.html">terms of service</a> and <a href="/privacy.html">privacy policy</a>.</p>
-      <div class="panel hidden" id="file-panel">
-        <div class="table-wrap"><table id="file-table" class="table"><thead><tr><th>File</th><th>Status</th></tr></thead><tbody></tbody></table></div>
-      </div>
-      <div><button id="finish" class="btn--lg" disabled>Run my audit</button></div>
-    </section>
-
-    <section id="step-wait" class="card hidden">
-      <h2 class="panel__title">Reading your invoices…</h2>
-      <p class="muted" style="margin-top:8px;">This usually takes a minute or two. You can close this page; we'll email you the result.</p>
-    </section>
-
-    <section id="step-result" class="hidden">
-      <div class="result-card">
-        <div id="spend"></div>
-        <hr class="result-card__rule">
-        <div class="result-card__finding" id="overpay"></div>
-        <p class="result-card__caption">Vendor bills tend to creep up quietly. {{APP_NAME}} checks every invoice so this number doesn't.</p>
-        <p class="result-card__fine" id="counts"></p>
-        <a class="btn btn--lg btn--light" id="cta" href="/signup.html">See the details: $75/month</a>
+    <section id="step-result" class="audit form-stack hidden" style="gap:36px;">
+      <div id="overpay"></div>
+      <ul class="kinds" id="kinds" aria-label="What we found"></ul>
+      <div class="audit__note form-stack">
+        <p class="audit__lead hidden" id="unasked">Unused seats aren't counted here, because you haven't told us how many you use. <button type="button" class="btn--link" id="ask-again">Tell us now</button></p>
+        <p class="audit__lead">Vendor bills tend to creep up quietly. {{APP_NAME}} checks every invoice so this number doesn't.</p>
+        <div class="audit__go"><a class="btn btn--lg" id="cta" href="/signup.html">See the details: $75/month</a></div>
       </div>
     </section>
   </div>
@@ -85,18 +96,35 @@
   </div>
 </footer>
 
-<script src="/app.js?v=7"></script>
+<script src="/art.js?v=8"></script>
+<script src="/app.js?v=8"></script>
 <script>
 (function () {
   var token = ID.param("t");
   var msg = ID.$("#msg");
   var uploaded = 0, max = 12;
 
+  var HEADS = {
+    "#step-email": ["Free audit", "Enter your email to start. We'll send the result there."],
+    "#step-upload": ["Add your bills", "About 3 months of invoices from your vendors: PDF, PNG, JPG, CSV or Excel (XLSX). Up to 12 files, 10 MB each."],
+    "#step-wait": ["Reading your invoices…", "This usually takes a minute or two. You can close this page; we'll email you the result."],
+    "#step-seats": ["How many do you actually use?", "A bill shows how many you pay for, not how many you use. Change any number that's too high and we'll count the empty chairs too."],
+    "#step-result": ["", ""]
+  };
+  var step = null;
+
   function show(id) {
-    ["#step-email", "#step-upload", "#step-wait", "#step-result"].forEach(function (s) {
-      ID.$(s).classList.toggle("hidden", s !== id);
-    });
+    if (step === id) return;
+    Object.keys(HEADS).forEach(function (s) { ID.$(s).classList.toggle("hidden", s !== id); });
+    ID.$("#title").textContent = HEADS[id][0];
+    ID.$("#sub").textContent = HEADS[id][1];
+    ID.$("#sub").classList.toggle("hidden", !HEADS[id][1]);
+    // Moving on to a new step: start at the top, and tell screen readers where they are.
+    if (step) { window.scrollTo(0, 0); ID.$("#title").focus({ preventScroll: true }); }
+    step = id;
   }
+  ID.$("#title").style.outline = "none";
+  ID.$("#drop-art").innerHTML = ART.papers;
 
   ID.$("#email-form").addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -146,6 +174,55 @@
     } catch (err) { ID.notice(msg, err.message, true); }
   });
 
+  // --- How many do you actually use? ---
+
+  function askSeats(seats) {
+    if (step === "#step-seats") return;
+    show("#step-seats");
+    ID.$("#uses").innerHTML = seats.map(function (s, i) {
+      return '<li class="use"><div><p class="use__name">' + ID.esc(s.description) + '</p>' +
+        '<p class="use__billed">' + ID.esc(s.vendor) + ". You're billed for " + s.quantity + ".</p></div>" +
+        '<div class="use__ask"><label for="use-' + i + '">You use</label>' +
+        '<input type="number" inputmode="numeric" id="use-' + i + '" data-id="' + s.id + '" data-billed="' + s.quantity +
+        '" min="0" max="1000000" step="1" value="' + s.quantity + '" required aria-describedby="note-' + i + '"></div>' +
+        '<div style="grid-column:1/-1"><div data-chairs></div><p class="seatnote" id="note-' + i + '" role="status"></p></div></li>';
+    }).join("");
+    ID.$("#uses").querySelectorAll("input").forEach(function (inp) {
+      function draw() {
+        var billed = Number(inp.dataset.billed), used = Math.max(0, Math.min(billed, Math.floor(Number(inp.value) || 0)));
+        var li = inp.closest("li"), blank = inp.value.trim() === "";
+        if (blank) used = billed;
+        li.querySelector("[data-chairs]").innerHTML = billed <= 60 ? ART.seats(billed, used) : "";
+        li.querySelector(".seatnote").innerHTML = blank ? "" : used < billed ? "<b>" + (billed - used) + " not used</b>" : "All in use";
+      }
+      inp.addEventListener("input", draw);
+      inp.addEventListener("focus", function () { inp.select(); });
+      draw();
+    });
+  }
+
+  async function answer(answers) {
+    var buttons = [ID.$("#seats-ok"), ID.$("#seats-skip")];
+    buttons.forEach(function (b) { b.disabled = true; });
+    try {
+      await ID.api("/api/audit/" + encodeURIComponent(token) + "/usage", { body: { answers: answers }, auth: false });
+      msg.classList.add("hidden");
+      poll();
+    } catch (err) {
+      ID.notice(msg, err.message, true);
+      if (err.status === 409) poll();
+      else msg.scrollIntoView({ block: "center" });
+    }
+    buttons.forEach(function (b) { b.disabled = false; });
+  }
+  ID.$("#seats-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    answer([].map.call(ID.$("#uses").querySelectorAll("input"), function (inp) {
+      return { id: inp.dataset.id, used: Number(inp.value) };
+    }));
+  });
+  ID.$("#seats-skip").addEventListener("click", function () { answer([]); });
+
   function spendLines(rec, vendorCount) {
     var vendors = vendorCount + " vendor" + (vendorCount === 1 ? "" : "s");
     var items = Object.keys(rec).map(function (c) { return [c, rec[c]]; })
@@ -161,26 +238,35 @@
     return lines;
   }
 
+  var KINDS = {
+    ghost_charge: ["item with unused seats", "items with unused seats"],
+    price_increase: ["price increase", "price increases"],
+    duplicate_charge: ["duplicate charge", "duplicate charges"],
+    seat_jump: ["seat-count change to review", "seat-count changes to review"],
+    new_item: ["new item", "new items"],
+    renewal_upcoming: ["upcoming renewal to review", "upcoming renewals to review"]
+  };
+
   function renderResult(r) {
     show("#step-result");
-    ID.$("#spend").innerHTML = spendLines(r.recurring_monthly_cents || {}, r.vendor_count || 0)
-      .map(function (l) { return '<p class="result-card__spend">' + ID.esc(l) + "</p>"; }).join("");
+    var lines = spendLines(r.recurring_monthly_cents || {}, r.vendor_count || 0);
+    ID.$("#title").innerHTML = (lines.length ? lines : ["Your free audit"])
+      .map(function (l) { return "<span>" + ID.esc(l) + "</span>"; }).join("");
+    ID.$("#title").style.fontSize = "clamp(29px, 3.9vw, 56px)";
+    ID.$("#title").style.lineHeight = "1.08";
     var cur = Object.keys(r.recurring_monthly_cents || {})[0] || "USD";
-    var over = ID.$("#overpay");
-    if (r.overpayment_cents > 0) {
-      over.innerHTML = '<p class="result-card__caption">Potential overpayment found:</p>' +
-        '<p class="result-card__amount">' + ID.esc(ID.moneyWhole(r.overpayment_cents, cur)) + "</p>";
-    } else {
-      over.innerHTML = '<p class="result-card__spend">No overpayments found in these invoices</p>';
-    }
-    var counts = r.counts || {};
-    var parts = Object.keys(counts).map(function (k) {
-      var label = ID.FLAG_LABELS[k] || k;
-      var note = (k === "seat_jump" || k === "renewal_upcoming") ? " (to review)" : "";
-      return counts[k] + " × " + label + note;
-    });
-    ID.$("#counts").textContent = parts.length ? "Findings: " + parts.join(" · ") : "";
-    ID.$("#counts").classList.toggle("hidden", !parts.length);
+    ID.$("#overpay").innerHTML = r.overpayment_cents > 0
+      ? '<p class="found__label">Potential overpayment found:</p><p class="found__amount">' + ID.esc(ID.moneyWhole(r.overpayment_cents, cur)) + "</p>"
+      : '<p class="found__none">No overpayments found in these invoices</p>';
+    var counts = r.counts || {}, order = Object.keys(KINDS);
+    var kinds = Object.keys(counts).sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+    ID.$("#kinds").innerHTML = kinds.map(function (k) {
+      var n = counts[k], label = KINDS[k] ? KINDS[k][n === 1 ? 0 : 1] : (ID.FLAG_LABELS[k] || k);
+      return "<li>" + ART.of(k) + "<div><b>" + n + "</b><span>" + ID.esc(label) + "</span></div></li>";
+    }).join("");
+    ID.$("#kinds").classList.toggle("hidden", !kinds.length);
+    ID.$("#unasked").classList.toggle("hidden", !(r.seats && r.seats.length));
+    ID.$("#ask-again").onclick = function () { ID.$("#title").removeAttribute("style"); ID.$("#title").style.outline = "none"; askSeats(r.seats); };
     ID.$("#cta").href = r.cta_url || "/signup.html";
   }
 
@@ -188,7 +274,8 @@
     try {
       var r = await ID.api("/api/audit/" + encodeURIComponent(token), { auth: false });
       if (r.status === "done") return renderResult(r);
-      if (r.status === "failed") { ID.notice(msg, "We couldn't finish this audit. Please try again with different files.", true); return; }
+      if (r.status === "asking") return askSeats(r.seats);
+      if (r.status === "failed") { ID.notice(msg, "We couldn't finish this audit. Please try again with different files.", true); ID.$("#title").textContent = "Free audit"; ID.$("#step-wait").classList.add("hidden"); return; }
       if (r.status === "collecting") { show("#step-upload"); return; }
       setTimeout(poll, 3000);
     } catch (err) { ID.notice(msg, err.message, true); }
@@ -198,6 +285,7 @@
   ID.api("/api/audit/" + encodeURIComponent(token), { auth: false }).then(function (r) {
     if (r.status === "collecting") show("#step-upload");
     else if (r.status === "done") renderResult(r);
+    else if (r.status === "asking") askSeats(r.seats);
     else { show("#step-wait"); poll(); }
   }).catch(function (err) { ID.notice(msg, err.message, true); });
 })();

@@ -103,6 +103,17 @@ class AuditStartIn(EmailIn):
     pass
 
 
+class UsageAnswerIn(BaseModel):
+    id: uuid.UUID
+    used: int = Field(ge=0, le=1_000_000)
+
+
+class AuditUsageIn(BaseModel):
+    """How many the visitor uses of each item. Leave an item out if all of them are in use."""
+
+    answers: list[UsageAnswerIn] = Field(default_factory=list, max_length=50)
+
+
 class CustomerUpdateIn(BaseModel):
     name: str | None = Field(default=None, max_length=200)
     industry: str | None = None

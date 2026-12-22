@@ -6,304 +6,120 @@
 <meta name="application-name" content="{{APP_NAME}}">
 <title>{{APP_NAME}}: find the charges you shouldn't be paying</title>
 <meta name="description" content="Forward your vendor invoices. {{APP_NAME}} catches seats you no longer use, quiet price hikes, duplicate charges and surprise renewals. Start with a free audit.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%230E1A2B'/%3E%3Cpath d='M8.5 10h13M8.5 15h9.5M8.5 20h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='20' r='2.4' fill='%23FF6B5E'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23FFC629'/%3E%3Cg fill='%23D22F1B'%3E%3Crect x='8' y='4' width='16' height='15' rx='3.5'/%3E%3Crect x='14.7' y='18' width='2.6' height='7'/%3E%3Cpath d='M8 27c1.6-2.6 4.6-3.4 8-3.4s6.4.8 8 3.4z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="/landing.css?v=8">
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
-
-<header class="site-header">
-  <div class="container site-header__inner">
-    <a class="brand" href="/">
-      <svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect width="30" height="30" rx="7" fill="#0E1A2B"/><path d="M8.5 10h13M8.5 15h9.5M8.5 20h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="20.5" cy="20" r="2.4" fill="#FF6B5E"/></svg>
-      <span class="brand__name">{{APP_NAME}}</span>
-    </a>
-    <nav class="nav" aria-label="Main">
-      <a class="nav__link" href="#how">How it works</a>
-      <a class="nav__link" href="#pricing">Pricing</a>
-      <a class="nav__link" href="/signup.html?mode=signin">Sign in</a>
-      <a class="btn btn--secondary" href="/signup.html">Sign up</a>
-      <a class="btn" href="#audit">Start free audit</a>
-    </nav>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sun hero">
+  <div class="wrap" style="width:100%">
+    <header>
+      <a class="name" href="/">{{APP_NAME}}</a>
+      <nav aria-label="Main"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a class="in" href="/signup.html?mode=signin">Sign in</a><a class="btn btn--line up" href="/signup.html">Sign up</a><a class="btn" href="#audit">Free audit</a></nav>
+    </header>
+    <h1 id="main">Stop paying for empty chairs.</h1>
+    <div class="lead">
+      <p>And for the price that went up without a word. And for the van you were billed for twice. {{APP_NAME}} reads every line of your vendor bills and finds the charges you shouldn't be paying.</p>
+      <div id="audit">
+        <form id="audit-form" data-audit-start action="/audit.html" method="get">
+          <label for="audit-email">Start with a free audit</label>
+          <div class="line"><input id="audit-email" name="email" type="email" required autocomplete="email" placeholder="you@company.com" aria-label="Email address for your free audit"><button type="submit" class="btn">Start free audit</button></div>
+          <div id="audit-msg" class="hidden"></div>
+          <p class="fine"><b>Upload about 3 months of invoices. No account, no card.</b> Used only to check your bills. We email you the result: one email, no spam. If you don't subscribe, we delete your files after 30 days. <a href="/privacy.html">Privacy policy</a></p>
+        </form>
+      </div>
+    </div>
   </div>
-</header>
+  <svg class="room room--wide" viewBox="0 0 1448 322" role="img" aria-label="Example: a room with 25 chairs. 21 people are sitting. Four chairs are empty, each with a $22 price tag."><g transform="translate(22 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#F3E9D8"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#8D5A3B"/><circle cx="32" cy="29" r="4" fill="#8D5A3B"/><circle cx="68" cy="29" r="4" fill="#8D5A3B"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#8D5A3B"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#6B3E22"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(130 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#F0C9A8"/><circle cx="32" cy="29" r="4" fill="#F0C9A8"/><circle cx="68" cy="29" r="4" fill="#F0C9A8"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#F0C9A8"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#3A2A20"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(238 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#E0AC86"/><circle cx="32" cy="29" r="4" fill="#E0AC86"/><circle cx="68" cy="29" r="4" fill="#E0AC86"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#E0AC86"/><circle cx="50" cy="6" r="8" fill="#1C1712"/><path d="M33 26c0-12 7-18 17-18s17 6 17 18c0 9-5 14-8 15H41c-3-1-8-6-8-15z" fill="#1C1712"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(346 12)"><g class="e" style="--n:0"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g><g class="t" style="--n:0"><path d="M50 78v14" stroke="#1C1712" stroke-width="2"/><rect x="17" y="91" width="66" height="42" rx="4" fill="#fff" stroke="#1C1712" stroke-width="2"/><text x="50" y="119" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="24" fill="#1C1712">$22</text></g></g><g transform="translate(454 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#1F6F78"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#C98A5E"/><circle cx="32" cy="29" r="4" fill="#C98A5E"/><circle cx="68" cy="29" r="4" fill="#C98A5E"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#C98A5E"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#B4622C"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(562 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#2E7D5B"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#8D5A3B"/><circle cx="32" cy="29" r="4" fill="#8D5A3B"/><circle cx="68" cy="29" r="4" fill="#8D5A3B"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#8D5A3B"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#6B3E22"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(670 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#3B5B92"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#F0C9A8"/><circle cx="32" cy="29" r="4" fill="#F0C9A8"/><circle cx="68" cy="29" r="4" fill="#F0C9A8"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#F0C9A8"/><circle cx="50" cy="6" r="8" fill="#3A2A20"/><path d="M33 26c0-12 7-18 17-18s17 6 17 18c0 9-5 14-8 15H41c-3-1-8-6-8-15z" fill="#3A2A20"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(778 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#F3E9D8"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#E0AC86"/><circle cx="32" cy="29" r="4" fill="#E0AC86"/><circle cx="68" cy="29" r="4" fill="#E0AC86"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#E0AC86"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#1C1712"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(886 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#5E3A26"/><circle cx="32" cy="29" r="4" fill="#5E3A26"/><circle cx="68" cy="29" r="4" fill="#5E3A26"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#5E3A26"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#A9A197"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(994 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#C98A5E"/><circle cx="32" cy="29" r="4" fill="#C98A5E"/><circle cx="68" cy="29" r="4" fill="#C98A5E"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#C98A5E"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#B4622C"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(1102 12)"><g class="e" style="--n:1"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g><g class="t" style="--n:1"><path d="M50 78v14" stroke="#1C1712" stroke-width="2"/><rect x="17" y="91" width="66" height="42" rx="4" fill="#fff" stroke="#1C1712" stroke-width="2"/><text x="50" y="119" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="24" fill="#1C1712">$22</text></g></g><g transform="translate(1210 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#1F6F78"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#F0C9A8"/><circle cx="32" cy="29" r="4" fill="#F0C9A8"/><circle cx="68" cy="29" r="4" fill="#F0C9A8"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#F0C9A8"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#3A2A20"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(1318 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#2E7D5B"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#E0AC86"/><circle cx="32" cy="29" r="4" fill="#E0AC86"/><circle cx="68" cy="29" r="4" fill="#E0AC86"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#E0AC86"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#1C1712"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(76 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#3B5B92"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#5E3A26"/><circle cx="32" cy="29" r="4" fill="#5E3A26"/><circle cx="68" cy="29" r="4" fill="#5E3A26"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#5E3A26"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#A9A197"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(184 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#F3E9D8"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#C98A5E"/><circle cx="32" cy="29" r="4" fill="#C98A5E"/><circle cx="68" cy="29" r="4" fill="#C98A5E"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#C98A5E"/><circle cx="50" cy="6" r="8" fill="#B4622C"/><path d="M33 26c0-12 7-18 17-18s17 6 17 18c0 9-5 14-8 15H41c-3-1-8-6-8-15z" fill="#B4622C"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(292 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#8D5A3B"/><circle cx="32" cy="29" r="4" fill="#8D5A3B"/><circle cx="68" cy="29" r="4" fill="#8D5A3B"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#8D5A3B"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#6B3E22"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(400 162)"><g class="e" style="--n:2"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g><g class="t" style="--n:2"><path d="M50 78v14" stroke="#1C1712" stroke-width="2"/><rect x="17" y="91" width="66" height="42" rx="4" fill="#fff" stroke="#1C1712" stroke-width="2"/><text x="50" y="119" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="24" fill="#1C1712">$22</text></g></g><g transform="translate(508 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#E9724C"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#E0AC86"/><circle cx="32" cy="29" r="4" fill="#E0AC86"/><circle cx="68" cy="29" r="4" fill="#E0AC86"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#E0AC86"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#1C1712"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(616 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#1F6F78"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#5E3A26"/><circle cx="32" cy="29" r="4" fill="#5E3A26"/><circle cx="68" cy="29" r="4" fill="#5E3A26"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#5E3A26"/><circle cx="50" cy="6" r="8" fill="#A9A197"/><path d="M33 26c0-12 7-18 17-18s17 6 17 18c0 9-5 14-8 15H41c-3-1-8-6-8-15z" fill="#A9A197"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(724 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#2E7D5B"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#C98A5E"/><circle cx="32" cy="29" r="4" fill="#C98A5E"/><circle cx="68" cy="29" r="4" fill="#C98A5E"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#C98A5E"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#B4622C"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(832 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#3B5B92"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#8D5A3B"/><circle cx="32" cy="29" r="4" fill="#8D5A3B"/><circle cx="68" cy="29" r="4" fill="#8D5A3B"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#8D5A3B"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#6B3E22"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(940 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#F3E9D8"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#F0C9A8"/><circle cx="32" cy="29" r="4" fill="#F0C9A8"/><circle cx="68" cy="29" r="4" fill="#F0C9A8"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#F0C9A8"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#3A2A20"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(1048 162)"><g class="e" style="--n:3"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g><g class="t" style="--n:3"><path d="M50 78v14" stroke="#1C1712" stroke-width="2"/><rect x="17" y="91" width="66" height="42" rx="4" fill="#fff" stroke="#1C1712" stroke-width="2"/><text x="50" y="119" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="24" fill="#1C1712">$22</text></g></g><g transform="translate(1156 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#5E3A26"/><circle cx="32" cy="29" r="4" fill="#5E3A26"/><circle cx="68" cy="29" r="4" fill="#5E3A26"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#5E3A26"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#A9A197"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(1264 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#E9724C"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#C98A5E"/><circle cx="32" cy="29" r="4" fill="#C98A5E"/><circle cx="68" cy="29" r="4" fill="#C98A5E"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#C98A5E"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#B4622C"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g></svg>
+  <svg class="room room--tall" viewBox="0 0 528 816" role="img" aria-label="Example: a room with 25 chairs. 21 people are sitting. Four chairs are empty, each with a $22 price tag."><g transform="translate(8 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#F3E9D8"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#8D5A3B"/><circle cx="32" cy="29" r="4" fill="#8D5A3B"/><circle cx="68" cy="29" r="4" fill="#8D5A3B"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#8D5A3B"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#6B3E22"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(112 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#F0C9A8"/><circle cx="32" cy="29" r="4" fill="#F0C9A8"/><circle cx="68" cy="29" r="4" fill="#F0C9A8"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#F0C9A8"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#3A2A20"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(216 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#E0AC86"/><circle cx="32" cy="29" r="4" fill="#E0AC86"/><circle cx="68" cy="29" r="4" fill="#E0AC86"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#E0AC86"/><circle cx="50" cy="6" r="8" fill="#1C1712"/><path d="M33 26c0-12 7-18 17-18s17 6 17 18c0 9-5 14-8 15H41c-3-1-8-6-8-15z" fill="#1C1712"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(320 12)"><g class="e" style="--n:0"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g><g class="t" style="--n:0"><path d="M50 78v14" stroke="#1C1712" stroke-width="2"/><rect x="17" y="91" width="66" height="42" rx="4" fill="#fff" stroke="#1C1712" stroke-width="2"/><text x="50" y="119" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="24" fill="#1C1712">$22</text></g></g><g transform="translate(424 12)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#1F6F78"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#C98A5E"/><circle cx="32" cy="29" r="4" fill="#C98A5E"/><circle cx="68" cy="29" r="4" fill="#C98A5E"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#C98A5E"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#B4622C"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(8 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#2E7D5B"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#8D5A3B"/><circle cx="32" cy="29" r="4" fill="#8D5A3B"/><circle cx="68" cy="29" r="4" fill="#8D5A3B"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#8D5A3B"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#6B3E22"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(112 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#3B5B92"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#F0C9A8"/><circle cx="32" cy="29" r="4" fill="#F0C9A8"/><circle cx="68" cy="29" r="4" fill="#F0C9A8"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#F0C9A8"/><circle cx="50" cy="6" r="8" fill="#3A2A20"/><path d="M33 26c0-12 7-18 17-18s17 6 17 18c0 9-5 14-8 15H41c-3-1-8-6-8-15z" fill="#3A2A20"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(216 162)"><g class="e" style="--n:1"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g><g class="t" style="--n:1"><path d="M50 78v14" stroke="#1C1712" stroke-width="2"/><rect x="17" y="91" width="66" height="42" rx="4" fill="#fff" stroke="#1C1712" stroke-width="2"/><text x="50" y="119" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="24" fill="#1C1712">$22</text></g></g><g transform="translate(320 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#5E3A26"/><circle cx="32" cy="29" r="4" fill="#5E3A26"/><circle cx="68" cy="29" r="4" fill="#5E3A26"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#5E3A26"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#A9A197"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(424 162)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#C98A5E"/><circle cx="32" cy="29" r="4" fill="#C98A5E"/><circle cx="68" cy="29" r="4" fill="#C98A5E"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#C98A5E"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#B4622C"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(8 312)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#E9724C"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#8D5A3B"/><circle cx="32" cy="29" r="4" fill="#8D5A3B"/><circle cx="68" cy="29" r="4" fill="#8D5A3B"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#8D5A3B"/><circle cx="50" cy="6" r="8" fill="#6B3E22"/><path d="M33 26c0-12 7-18 17-18s17 6 17 18c0 9-5 14-8 15H41c-3-1-8-6-8-15z" fill="#6B3E22"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(112 312)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#1F6F78"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#F0C9A8"/><circle cx="32" cy="29" r="4" fill="#F0C9A8"/><circle cx="68" cy="29" r="4" fill="#F0C9A8"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#F0C9A8"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#3A2A20"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(216 312)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#2E7D5B"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#E0AC86"/><circle cx="32" cy="29" r="4" fill="#E0AC86"/><circle cx="68" cy="29" r="4" fill="#E0AC86"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#E0AC86"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#1C1712"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(320 312)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#3B5B92"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#5E3A26"/><circle cx="32" cy="29" r="4" fill="#5E3A26"/><circle cx="68" cy="29" r="4" fill="#5E3A26"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#5E3A26"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#A9A197"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(424 312)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#F3E9D8"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#C98A5E"/><circle cx="32" cy="29" r="4" fill="#C98A5E"/><circle cx="68" cy="29" r="4" fill="#C98A5E"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#C98A5E"/><circle cx="50" cy="6" r="8" fill="#B4622C"/><path d="M33 26c0-12 7-18 17-18s17 6 17 18c0 9-5 14-8 15H41c-3-1-8-6-8-15z" fill="#B4622C"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(8 462)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#8D5A3B"/><circle cx="32" cy="29" r="4" fill="#8D5A3B"/><circle cx="68" cy="29" r="4" fill="#8D5A3B"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#8D5A3B"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#6B3E22"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(112 462)"><g class="e" style="--n:2"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g><g class="t" style="--n:2"><path d="M50 78v14" stroke="#1C1712" stroke-width="2"/><rect x="17" y="91" width="66" height="42" rx="4" fill="#fff" stroke="#1C1712" stroke-width="2"/><text x="50" y="119" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="24" fill="#1C1712">$22</text></g></g><g transform="translate(216 462)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#E9724C"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#E0AC86"/><circle cx="32" cy="29" r="4" fill="#E0AC86"/><circle cx="68" cy="29" r="4" fill="#E0AC86"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#E0AC86"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#1C1712"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(320 462)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#1F6F78"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#5E3A26"/><circle cx="32" cy="29" r="4" fill="#5E3A26"/><circle cx="68" cy="29" r="4" fill="#5E3A26"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#5E3A26"/><circle cx="50" cy="6" r="8" fill="#A9A197"/><path d="M33 26c0-12 7-18 17-18s17 6 17 18c0 9-5 14-8 15H41c-3-1-8-6-8-15z" fill="#A9A197"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(424 462)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#2E7D5B"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#C98A5E"/><circle cx="32" cy="29" r="4" fill="#C98A5E"/><circle cx="68" cy="29" r="4" fill="#C98A5E"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#C98A5E"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#B4622C"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(8 612)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#3B5B92"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#8D5A3B"/><circle cx="32" cy="29" r="4" fill="#8D5A3B"/><circle cx="68" cy="29" r="4" fill="#8D5A3B"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#8D5A3B"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#6B3E22"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(112 612)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#F3E9D8"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#F0C9A8"/><circle cx="32" cy="29" r="4" fill="#F0C9A8"/><circle cx="68" cy="29" r="4" fill="#F0C9A8"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#F0C9A8"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#3A2A20"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(216 612)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#E0AC86"/><circle cx="32" cy="29" r="4" fill="#E0AC86"/><circle cx="68" cy="29" r="4" fill="#E0AC86"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#E0AC86"/><circle cx="50" cy="6" r="8" fill="#1C1712"/><path d="M33 26c0-12 7-18 17-18s17 6 17 18c0 9-5 14-8 15H41c-3-1-8-6-8-15z" fill="#1C1712"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(320 612)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#FFFFFF"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#5E3A26"/><circle cx="32" cy="29" r="4" fill="#5E3A26"/><circle cx="68" cy="29" r="4" fill="#5E3A26"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#5E3A26"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#A9A197"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(424 612)"><g class="e" style="--n:3"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g><g class="t" style="--n:3"><path d="M50 78v14" stroke="#1C1712" stroke-width="2"/><rect x="17" y="91" width="66" height="42" rx="4" fill="#fff" stroke="#1C1712" stroke-width="2"/><text x="50" y="119" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="24" fill="#1C1712">$22</text></g></g></svg>
+  <div class="floor"><div class="wrap">
+    <p class="cap">Example: three things caught on one month of bills</p>
+    <ul class="finds">
+      <li><svg viewBox="8 70 84 130" aria-hidden="true"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></svg><p>4 seats nobody uses<b>$88 a month</b></p></li>
+      <li><svg viewBox="0 0 330 150" aria-hidden="true"><path d="M8 82 62 24c4-4 8-6 14-6h232c8 0 14 6 14 14v104c0 8-6 14-14 14H76c-6 0-10-2-14-6z" fill="#FFC629"/><circle cx="50" cy="84" r="10" fill="#1C1712"/><path d="M50 84C30 60 14 40 22 2" fill="none" stroke="#fff" stroke-width="5"/><text x="86" y="66" font-family="Archivo,Arial" font-weight="700" font-size="32" fill="#1C1712">$180</text><path d="M80 57h84" stroke="#1C1712" stroke-width="4"/><text x="86" y="128" font-family="Archivo,Arial" font-weight="850" font-size="66" letter-spacing="-3" fill="#D22F1B">$198</text></svg><p>Cleaning price went up<b>$72 a month</b></p></li>
+      <li><svg viewBox="0 0 420 124" aria-hidden="true"><g><path d="M4 20c0-6 4-10 10-10h132c5 0 8 2 11 6l30 38c3 4 5 8 5 13v35H4z" fill="#1F6F78"/><path d="M134 24h12l25 32h-37z" fill="#fff"/><path d="M4 78h188" stroke="#164F56" stroke-width="4"/><circle cx="46" cy="102" r="19" fill="#fff"/><circle cx="46" cy="102" r="8" fill="#1C1712"/><circle cx="150" cy="102" r="19" fill="#fff"/><circle cx="150" cy="102" r="8" fill="#1C1712"/><text x="66" y="58" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="26" fill="#fff">$650</text></g><g transform="translate(222 0)"><path d="M4 20c0-6 4-10 10-10h132c5 0 8 2 11 6l30 38c3 4 5 8 5 13v35H4z" fill="#D22F1B"/><path d="M134 24h12l25 32h-37z" fill="#fff"/><path d="M4 78h188" stroke="#9E2010" stroke-width="4"/><circle cx="46" cy="102" r="19" fill="#fff"/><circle cx="46" cy="102" r="8" fill="#1C1712"/><circle cx="150" cy="102" r="19" fill="#fff"/><circle cx="150" cy="102" r="8" fill="#1C1712"/><text x="66" y="58" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="26" fill="#fff">$650</text></g></svg><p>Same van billed twice<b>$650</b></p></li>
+      <li class="sum"><p>Total you shouldn't pay<b>$810</b> on one month of bills</p></li>
+    </ul>
+  </div></div>
+</div>
 
-<main id="main">
-
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="container">
-      <div class="hero__head">
-        <p class="eyebrow">For anything billed per seat, device or license</p>
-        <h1 id="hero-title" class="display">Find the charges you shouldn't be paying.</h1>
+<main>
+<section class="sec wrap" aria-labelledby="c">
+  <div class="ghost"><h2 id="c">It isn't only chairs.</h2><div><h3>Empty chairs are ghost charges</h3><p>Seats and devices still billed after you removed them, or more than you actually use. We look for five other things too.</p><p class="how-we"><b>How we catch it:</b> a bill shows how many you pay for, not how many you use. So we ask you, and flag the rest. The free audit asks too.</p></div></div>
+  <ul class="catches">
+    <li class="a">
+      <svg viewBox="0 0 430 124" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Two identical vans, each marked $650"><g><path d="M4 20c0-6 4-10 10-10h132c5 0 8 2 11 6l30 38c3 4 5 8 5 13v35H4z" fill="#1F6F78"/><path d="M134 24h12l25 32h-37z" fill="#fff"/><path d="M4 78h188" stroke="#164F56" stroke-width="4"/><circle cx="46" cy="102" r="19" fill="#1C1712"/><circle cx="46" cy="102" r="8" fill="#fff"/><circle cx="150" cy="102" r="19" fill="#1C1712"/><circle cx="150" cy="102" r="8" fill="#fff"/><text x="66" y="58" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="26" fill="#fff">$650</text></g><g transform="translate(222 0)"><path d="M4 20c0-6 4-10 10-10h132c5 0 8 2 11 6l30 38c3 4 5 8 5 13v35H4z" fill="#D22F1B"/><path d="M134 24h12l25 32h-37z" fill="#fff"/><path d="M4 78h188" stroke="#9E2010" stroke-width="4"/><circle cx="46" cy="102" r="19" fill="#1C1712"/><circle cx="46" cy="102" r="8" fill="#fff"/><circle cx="150" cy="102" r="19" fill="#1C1712"/><circle cx="150" cy="102" r="8" fill="#fff"/><text x="66" y="58" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="26" fill="#fff">$650</text></g></svg>
+      <h3>Duplicate charges</h3><p>The same charge twice, on one invoice or across two.</p><p class="eg">Example: one rental van, billed twice.</p><p class="how-we"><b>How we catch it:</b> we check each charge against the rest of the bill, and against that vendor's earlier bills. Same item, same amount, same dates? We flag it.</p>
+    </li>
+    <li class="b">
+      <svg viewBox="0 0 330 150" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A price tag: $180 crossed out, $198 written in"><path d="M8 82 62 24c4-4 8-6 14-6h232c8 0 14 6 14 14v104c0 8-6 14-14 14H76c-6 0-10-2-14-6z" fill="#FFC629"/><circle cx="50" cy="84" r="10" fill="#fff"/><path d="M50 84C30 60 14 40 22 2" fill="none" stroke="#1C1712" stroke-width="3"/><text x="86" y="66" font-family="Archivo,Arial" font-weight="700" font-size="32" fill="#1C1712">$180</text><path d="M80 57h84" stroke="#1C1712" stroke-width="4"/><text x="86" y="128" font-family="Archivo,Arial" font-weight="850" font-size="66" letter-spacing="-3" fill="#D22F1B">$198</text></svg>
+      <h3>Quiet price hikes</h3><p>Unit prices that creep up a few percent at a time.</p><p class="eg">Example: office cleaning, per visit.</p><p class="how-we"><b>How we catch it:</b> we keep the price from your last bill and compare it with the new one. We flag rises as small as 2%.</p>
+    </li>
+    <li class="b">
+      <svg viewBox="0 0 494 119" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Five people on chairs and three extra empty chairs"><g transform="translate(0 0) scale(.6)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#2F7D5B"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#F0C9A8"/><circle cx="32" cy="29" r="4" fill="#F0C9A8"/><circle cx="68" cy="29" r="4" fill="#F0C9A8"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#F0C9A8"/><path d="M31 27c0-13 8-21 19-21s19 8 19 21c0 14 3 26 1 34H30c-2-8 1-20 1-34z" fill="#3A2A20"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(62 0) scale(.6)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#E9724C"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#5E3A26"/><circle cx="32" cy="29" r="4" fill="#5E3A26"/><circle cx="68" cy="29" r="4" fill="#5E3A26"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#5E3A26"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#A9A197"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(124 0) scale(.6)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#3E5C93"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#5E3A26"/><circle cx="32" cy="29" r="4" fill="#5E3A26"/><circle cx="68" cy="29" r="4" fill="#5E3A26"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#5E3A26"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#A9A197"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(186 0) scale(.6)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#1F6F78"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#C98A5E"/><circle cx="32" cy="29" r="4" fill="#C98A5E"/><circle cx="68" cy="29" r="4" fill="#C98A5E"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#C98A5E"/><path d="M33 26c0-12 7-19 17-19s17 7 17 19c0 9-4 15-7 17H40c-3-2-7-8-7-17z" fill="#B4622C"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(248 0) scale(.6)"><path d="M6 128V84c0-17 12-26 28-28h32c16 2 28 11 28 28v44z" fill="#1F6F78"/><path d="M42 38h16v20c-4 5-12 5-16 0z" fill="#F0C9A8"/><circle cx="32" cy="29" r="4" fill="#F0C9A8"/><circle cx="68" cy="29" r="4" fill="#F0C9A8"/><ellipse cx="50" cy="27" rx="17" ry="20" fill="#F0C9A8"/><path d="M33 24c0-11 7-17 17-17s17 6 17 17v7c-10 4-24 4-34 0z" fill="#3A2A20"/><rect x="46" y="150" width="8" height="34" fill="#1C1712"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#1C1712"/><circle cx="22" cy="193" r="5" fill="#1C1712"/><circle cx="50" cy="194" r="5" fill="#1C1712"/><circle cx="78" cy="193" r="5" fill="#1C1712"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#1C1712"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#332B24"/></g><g transform="translate(310 0) scale(.6)"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g><g transform="translate(372 0) scale(.6)"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g><g transform="translate(434 0) scale(.6)"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></g></svg>
+      <h3>Seat-count jumps</h3><p>Quantities that grow without anyone asking for them.</p><p class="eg">Example: 5 seats last month, 8 this month.</p>
+    </li>
+    <li class="a" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:inherit">
+      <div style="display:flex;flex-direction:column">
+        <svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMax meet" role="img" aria-label="An unopened parcel labelled add-on"><path d="M22 58h156v102H22z" fill="#C98A4B"/><path d="M12 30h176v32H12z" fill="#DDA061"/><path d="M86 30h28v130H86z" fill="#F3DDBB"/><rect x="34" y="84" width="44" height="50" fill="#fff"/><path d="M42 96h28M42 106h28M42 116h18" stroke="#1C1712" stroke-width="4"/><path d="M146 88v30M131 103h30" stroke="#D22F1B" stroke-width="9"/></svg>
+        <h3>New line items</h3><p>Add-ons that appear on a bill you thought you knew.</p>
       </div>
-
-      <div class="hero__body">
-        <div class="hero__copy">
-          <p class="lede">Forward your vendor invoices. We catch seats you no longer use, quiet price hikes, duplicate charges and surprise renewals.</p>
-
-          <div class="card audit-card" id="audit">
-            <div class="audit-card__intro">
-              <h2 class="audit-card__title">Free audit: see what you're overpaying</h2>
-              <p class="audit-card__text">Upload about 3 months of invoices (PDF, CSV or Excel). No account, no card. You get back two numbers: what you spend each month with these vendors, and the total potential overpayment we find.</p>
-            </div>
-            <div id="audit-msg" class="hidden"></div>
-            <form class="audit-form" id="audit-form" data-audit-start action="/audit.html" method="get">
-              <div class="form-row">
-                <div class="field">
-                  <label for="audit-email">Email address</label>
-                  <input id="audit-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
-                </div>
-                <button type="submit" class="btn--lg">Start free audit</button>
-              </div>
-              <p class="form-note">We email you the result. One email, no spam. If you don't subscribe, we delete your files after 30 days. <a href="/privacy.html">Privacy policy</a></p>
-            </form>
-          </div>
-        </div>
-
-        <figure class="hero__figure">
-          <div class="invoice">
-            <div class="invoice__head">
-              <div>
-                <p class="invoice__kicker">Vendor bills · Example</p>
-                <p class="invoice__vendor">Your vendor bills</p>
-              </div>
-              <p class="invoice__meta">5 invoices<br>Jan 1 – Jan 31, 2027</p>
-            </div>
-            <div class="invoice__scroll">
-              <table class="invoice__table">
-                <caption class="sr-only">Example month of vendor bills with three flagged lines</caption>
-                <thead>
-                  <tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Unit</th><th scope="col">Amount</th></tr>
-                </thead>
-                <tbody>
-                  <tr class="is-flagged">
-                    <td>Microsoft 365 Business Premium</td>
-                    <td class="num">25</td>
-                    <td class="num">$22.00</td>
-                    <td class="num"><span class="squiggle">$550.00</span></td>
-                  </tr>
-                  <tr class="invoice__note">
-                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">1</span>Ghost charge</span><span>25 seats billed, you use 21</span><span class="flag-note__amount">+$88.00/mo</span></span></td>
-                  </tr>
-                  <tr class="is-flagged">
-                    <td>Office cleaning, weekly visits</td>
-                    <td class="num">4</td>
-                    <td class="num"><s class="was">$180.00</s> $198.00</td>
-                    <td class="num">$792.00</td>
-                  </tr>
-                  <tr class="invoice__note">
-                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">2</span>Price increase</span><span>$180.00 → $198.00 per visit (+10%)</span><span class="flag-note__amount">+$72.00/mo</span></span></td>
-                  </tr>
-                  <tr>
-                    <td>Business phone lines</td>
-                    <td class="num">8</td>
-                    <td class="num">$30.00</td>
-                    <td class="num">$240.00</td>
-                  </tr>
-                  <tr class="is-flagged">
-                    <td>Fleet vehicle rental, cargo van</td>
-                    <td class="num">4</td>
-                    <td class="num">$650.00</td>
-                    <td class="num">$2,600.00</td>
-                  </tr>
-                  <tr class="invoice__note">
-                    <td colspan="4"><span class="flag-note"><span class="flag-note__label"><span class="flag-note__num" aria-hidden="true">3</span>Duplicate charge</span><span>The same van is billed twice</span><span class="flag-note__amount">+$650.00/mo</span></span></td>
-                  </tr>
-                  <tr>
-                    <td>Uniform rental</td>
-                    <td class="num">12</td>
-                    <td class="num">$9.50</td>
-                    <td class="num">$114.00</td>
-                  </tr>
-                  <tr class="invoice__total">
-                    <td colspan="3">Total</td>
-                    <td class="num">$4,296.00</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="invoice__foot">
-              <span>3 findings this month</span>
-              <span class="num">+$810.00/mo · +$9,720.00/yr</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">Example: every line checked against last month's invoices.</figcaption>
-        </figure>
+      <div style="display:flex;flex-direction:column">
+        <svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A desk calendar with the last day of the month circled"><path d="M20 28h160v132H20z" fill="#fff" stroke="#1C1712" stroke-width="5"/><path d="M20 28h160v34H20z" fill="#1F6F78"/><path d="M58 14v26M142 14v26" stroke="#1C1712" stroke-width="8" stroke-linecap="round"/><g fill="#1C1712"><circle cx="44" cy="82" r="5"/><circle cx="72" cy="82" r="5"/><circle cx="100" cy="82" r="5"/><circle cx="128" cy="82" r="5"/><circle cx="156" cy="82" r="5"/><circle cx="44" cy="108" r="5"/><circle cx="72" cy="108" r="5"/><circle cx="100" cy="108" r="5"/><circle cx="128" cy="108" r="5"/><circle cx="156" cy="108" r="5"/><circle cx="44" cy="134" r="5"/><circle cx="72" cy="134" r="5"/><circle cx="100" cy="134" r="5"/></g><circle cx="100" cy="134" r="16" fill="none" stroke="#D22F1B" stroke-width="6"/></svg>
+        <h3>Upcoming renewals</h3><p>Annual plans that are about to roll over, with time to decide.</p>
       </div>
-    </div>
-  </section>
+    </li>
+  </ul>
+  <div class="works"><p>Works with the vendors you already pay:</p><p class="big">Microsoft 365, QuickBooks, Gusto, Verizon, Cintas, ADT, Clio, Dentrix, AppFolio</p><p>and anything billed per seat, line, device or location.</p></div>
+</section>
 
-  <section class="section section--alt" id="how" aria-labelledby="how-title">
-    <div class="container">
-      <h2 class="section__title" id="how-title">How it works</h2>
-      <ol class="steps">
-        <li class="step">
-          <span class="step__num" aria-hidden="true">01</span>
-          <h3 class="step__title">Forward your invoices</h3>
-          <p class="step__text">Every account gets a private forwarding address. Forward vendor invoice emails, or upload PDFs and spreadsheets.</p>
-          <p class="address-chip"><span>invoices+k3j9x2m4p7qa</span><span>@{{INBOUND_DOMAIN}}</span></p>
-        </li>
-        <li class="step">
-          <span class="step__num" aria-hidden="true">02</span>
-          <h3 class="step__title">We read every line</h3>
-          <p class="step__text">Each invoice becomes line items: seats, devices, licenses, vehicles, service visits, unit prices. We compare them with last month.</p>
-        </li>
-        <li class="step">
-          <span class="step__num" aria-hidden="true">03</span>
-          <h3 class="step__title">Get a weekly digest</h3>
-          <p class="step__text">One email a week with what changed and what it costs you, per month and per year.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
+<section class="sec sun" id="how" aria-labelledby="h"><div class="wrap how">
+  <h2 id="h">You forward. We count.</h2>
+  <ol>
+    <li><p class="when">First</p><div><h3>Forward your invoices</h3><p>Every account gets a private forwarding address. Forward vendor invoice emails, or upload PDFs and spreadsheets.</p><p class="addr">Example: invoices+k3j9x2m4p7qa<wbr>@{{INBOUND_DOMAIN}}</p></div></li>
+    <li><p class="when">Then</p><div><h3>We read every line</h3><p>Seats, devices, licenses, vehicles, service visits, unit prices. We compare them with last month.</p></div></li>
+    <li><p class="when">Every week</p><div><h3>You get one email</h3><p>What changed and what it costs you, per month and per year.</p></div></li>
+  </ol>
+</div></section>
 
-  <section class="section" aria-labelledby="catch-title">
-    <div class="container">
-      <h2 class="section__title" id="catch-title">What we catch</h2>
-      <ul class="catch-grid">
-        <li class="catch">
-          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 11h6"/></svg>
-          <h3 class="catch__title">Ghost charges</h3>
-          <p class="catch__text">Seats and devices still billed after you removed them, or more than you actually use.</p>
-        </li>
-        <li class="catch">
-          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
-          <h3 class="catch__title">Quiet price hikes</h3>
-          <p class="catch__text">Unit prices that creep up a few percent at a time.</p>
-        </li>
-        <li class="catch">
-          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg>
-          <h3 class="catch__title">Seat-count jumps</h3>
-          <p class="catch__text">Quantities that grow without anyone asking for them.</p>
-        </li>
-        <li class="catch">
-          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8" width="12" height="13" rx="2"/><path d="M15.5 8V5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3"/></svg>
-          <h3 class="catch__title">Duplicate charges</h3>
-          <p class="catch__text">The same charge twice, on one invoice or across two.</p>
-        </li>
-        <li class="catch">
-          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
-          <h3 class="catch__title">New line items</h3>
-          <p class="catch__text">Add-ons that appear on a bill you thought you knew.</p>
-        </li>
-        <li class="catch">
-          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13v3l2 1.5"/></svg>
-          <h3 class="catch__title">Upcoming renewals</h3>
-          <p class="catch__text">Annual plans that are about to roll over, with time to decide.</p>
-        </li>
-      </ul>
-      <div class="vendors">
-        <p class="vendors__label">Works with the vendors you already pay:</p>
-        <ul class="vendors__list">
-          <li>Microsoft 365</li>
-          <li>QuickBooks</li>
-          <li>Gusto</li>
-          <li>Verizon</li>
-          <li>Cintas</li>
-          <li>ADT</li>
-          <li>Clio</li>
-          <li>Dentrix</li>
-          <li>AppFolio</li>
-          <li class="vendors__more">and anything billed per seat, line, device or location</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+<section class="sec wrap" aria-labelledby="r">
+  <h2 id="r">The free audit gives you two numbers.</h2>
+  <dl class="two">
+    <div><h3>What you spend each month</h3><dd class="big">$4,280</dd><dd><p>Example: $51,360 a year, across 7 vendors.</p></dd></div>
+    <div><h3>Potential overpayment found</h3><dd class="big red">$1,140</dd><dd><p>Example: 2 price increases and 1 duplicate charge.</p></dd></div>
+  </dl>
+  <div class="after"><a class="btn" href="#audit">Start free audit</a><p>Upload about 3 months of invoices (PDF, CSV or Excel). Details of each finding are shown after you subscribe.</p></div>
+</section>
 
-  <section class="section section--alt" id="pricing" aria-labelledby="pricing-title">
-    <div class="container pricing">
-      <div class="price-card">
-        <h2 class="price-card__title" id="pricing-title">One plan</h2>
-        <p class="price"><span class="price__amount">$75</span><span class="price__unit">USD / month</span></p>
-        <p class="price-card__text">Flat price. No tiers, no per-seat pricing. Cancel any time.</p>
-        <ul class="checklist">
-          <li>A private forwarding address</li>
-          <li>Every invoice read line by line</li>
-          <li>A weekly digest of what changed</li>
-          <li>Delete your invoice data any time</li>
-        </ul>
-        <a class="btn btn--lg" id="signup-link" href="/signup.html">Get started</a>
-      </div>
-      <div class="result-card" role="group" aria-label="Example free audit result">
-        <p class="result-card__label">Example free audit result</p>
-        <p class="result-card__spend">You're paying <span class="nowrap">$4,280/month</span> ($51,360/year) across 7 vendors.</p>
-        <hr class="result-card__rule">
-        <div class="result-card__finding">
-          <p class="result-card__caption">Potential overpayment found</p>
-          <p class="result-card__amount">$1,140</p>
-          <p class="result-card__caption">2 price increases · 1 duplicate charge</p>
-        </div>
-        <p class="result-card__fine">Details of each finding are shown after you subscribe.</p>
-      </div>
-    </div>
-  </section>
+<section class="sec price" id="pricing" aria-labelledby="p"><div class="wrap">
+  <div><p class="big">$75</p><p class="per">USD / month</p></div>
+  <div><h2 id="p">One plan. Flat price.</h2><ul><li>No tiers, no per-seat pricing. Cancel any time.</li><li>A private forwarding address</li><li>Every invoice read line by line</li><li>A weekly digest of what changed</li><li>Delete your invoice data any time</li></ul><a class="btn btn--sun" id="signup-link" href="/signup.html">Get started</a></div>
+</div></section>
 
-  <section class="section" id="your-data" aria-labelledby="data-title">
-    <div class="container">
-      <h2 class="section__title" id="data-title">Your invoices stay yours</h2>
-      <ul class="catch-grid">
-        <li class="catch">
-          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
-          <h3 class="catch__title">Used only to check your bills</h3>
-          <p class="catch__text">We read your invoices to find overcharges, and nothing else. We never sell them, share them with your vendors or use them for advertising.</p>
-        </li>
-        <li class="catch">
-          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5M13.5 11v5"/></svg>
-          <h3 class="catch__title">Delete your data, any time</h3>
-          <p class="catch__text">One button on your dashboard deletes your invoices, the original files and everything we found in them, for good. Want your whole account gone? Just ask and we'll delete it.</p>
-        </li>
-        <li class="catch">
-          <svg class="catch__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
-          <h3 class="catch__title">Free audit files expire</h3>
-          <p class="catch__text">Run the free audit and decide not to subscribe? We delete your files, results and email address after 30 days.</p>
-        </li>
-      </ul>
-      <p class="trust-link">Read our <a href="/privacy.html">privacy policy</a> for the details.</p>
-    </div>
-  </section>
+<section class="sec wrap" aria-labelledby="your-data">
+  <h2 id="your-data">Your invoices stay yours.</h2>
+  <div class="mine">
+    <div><h3>Only for checking bills</h3><p>We read your invoices to find overcharges, and nothing else. We never sell them, share them with your vendors or use them for advertising.</p></div>
+    <div><h3>Delete your data, any time</h3><p>One button deletes your invoices, the original files and everything we found in them, for good. Want your whole account gone? Just ask and we'll delete it.</p></div>
+    <div><h3>Free audit files expire</h3><p>Decide not to subscribe? We delete your files, results and email address after 30 days. <a href="/privacy.html">Read our privacy policy</a>.</p></div>
+  </div>
+</section>
 
-  <section class="section section--dark" aria-labelledby="cta-title">
-    <div class="container cta-band__inner">
-      <div class="cta-band__copy">
-        <h2 class="cta-band__title" id="cta-title">Start with a free audit.</h2>
-        <p class="cta-band__text">No account, no card. We email you the result. One email, no spam.</p>
-      </div>
-      <form class="cta-band__form" data-audit-start action="/audit.html" method="get">
-        <div class="form-row">
-          <div class="field">
-            <label for="audit-email-2">Email address</label>
-            <input id="audit-email-2" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
-          </div>
-          <button type="submit" class="btn--lg btn--light">Start free audit</button>
-        </div>
-        <div class="hidden" data-audit-msg style="margin-top:12px;"></div>
-      </form>
-    </div>
-  </section>
-
+<section class="sec sun" aria-labelledby="z"><div class="wrap end">
+  <div><svg viewBox="8 70 84 130" aria-hidden="true"><rect x="46" y="150" width="8" height="34" fill="#D22F1B"/><path d="M20 190c6-10 18-12 30-12s24 2 30 12h-8c-5-4-13-5-22-5s-17 1-22 5z" fill="#D22F1B"/><circle cx="22" cy="193" r="5" fill="#D22F1B"/><circle cx="50" cy="194" r="5" fill="#D22F1B"/><circle cx="78" cy="193" r="5" fill="#D22F1B"/><rect x="12" y="76" width="76" height="78" rx="15" fill="#D22F1B"/><rect x="20" y="84" width="60" height="62" rx="9" fill="#B32412"/></svg><h2 id="z">Find yours.</h2><p class="sub">No account, no card. We email you the result.</p></div>
+  <form data-audit-start action="/audit.html" method="get">
+    <label for="audit-email-2">Email address</label>
+    <div class="line"><input id="audit-email-2" name="email" type="email" required autocomplete="email" placeholder="you@company.com"><button type="submit" class="btn">Start free audit</button></div>
+    <div class="hidden" data-audit-msg></div>
+    <p class="fine">Used only to check your bills. One email, no spam.</p>
+  </form>
+</div></section>
 </main>
-
-<footer class="site-footer">
-  <div class="container site-footer__inner">
-    <div>
-      <a class="brand" href="/"><span class="brand__name">{{APP_NAME}}</span></a>
-      <p class="site-footer__tagline">Invoice checks for businesses and households billed per seat, device or license.</p>
-    </div>
-    <nav class="footer-nav" aria-label="Footer">
-      <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/terms.html">Terms</a>
-      <a href="/signup.html?mode=signin">Sign in</a>
-      <a href="/signup.html">Sign up</a>
-    </nav>
-  </div>
-</footer>
-
-<script src="/app.js?v=7"></script>
+<footer><div class="wrap"><div><span class="name">{{APP_NAME}}</span><p>Invoice checks for businesses and households billed per seat, device or license.</p></div><ul><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="/terms.html">Terms</a></li><li><a href="/signup.html?mode=signin">Sign in</a></li><li><a href="/signup.html">Sign up</a></li></ul></div></footer>
+<script src="/app.js?v=8"></script>
 <script>
 (function () {
   var seg = ID.segment();

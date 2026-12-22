@@ -18,7 +18,7 @@ class AuditLead(IdMixin, UpdatedMixin, Base):
     )
     token: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
     industry: Mapped[str | None] = mapped_column(Text)
-    # collecting, processing, done, failed
+    # collecting, processing, asking ("How many do you actually use?"), done, failed
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="collecting")
     overpayment_cents: Mapped[int | None] = mapped_column(BigInteger)
     findings_summary: Mapped[dict | None] = mapped_column(JSONType)
